@@ -2,6 +2,7 @@ package com.cryptx.cryptx.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
@@ -40,9 +41,14 @@ fun AssetItem(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        shape = MaterialTheme.shapes.medium
+        modifier = modifier
+            .fillMaxWidth()
+            .border(color = Zinc700, width = 1.dp, shape = MaterialTheme.shapes.medium),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Transparent
+        )
+
     ) {
         Box(
             modifier = Modifier

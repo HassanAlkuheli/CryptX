@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.crypto.WalletManagerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-03-05T22:56:55.730Z" hostname="DESKTOP-UC84C3H" time="327.211">
+  <properties/>
+  <testcase name="importFromMnemonicRestoresCorrectAddresses" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="32.386"/>
+  <testcase name="importFromMnemonicRejectsInvalidPhrase" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="0.001"/>
+  <testcase name="createWalletProducesValidAddresses" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.05"/>
+  <testcase name="verifyPinReturnsFalseForWrongPin" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.762"/>
+  <testcase name="deleteWalletRemovesAllData" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.226"/>
+  <testcase name="getAllWalletsReturnsAllCreatedWallets" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="48.468"/>
+  <testcase name="importDuplicateMnemonicFails" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.442"/>
+  <testcase name="privateKeyNeverStoredInPlaintext" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="32.45"/>
+  <testcase name="createWalletSetsActiveWalletIfFirstWallet" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.062"/>
+  <testcase name="unlockWalletWithWrongPinFails" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.825"/>
+  <testcase name="verifyPinReturnsTrueForCorrectPin" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.823"/>
+  <testcase name="unlockWalletReturnsUnlockedAccounts" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="32.457"/>
+  <testcase name="exportMnemonicWithWrongPinFails" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.634"/>
+  <testcase name="createWalletReturnsSuccessWithValidInfo" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.264"/>
+  <testcase name="exportMnemonicWithCorrectPinReturnsOriginal" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.96"/>
+  <testcase name="createWalletDerivesBtcAndEthAccounts" classname="com.cryptx.cryptx.crypto.WalletManagerTest" time="16.401"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.crypto.TransactionSigningTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-03-05T22:56:44.241Z" hostname="DESKTOP-UC84C3H" time="11.488">
+  <properties/>
+  <testcase name="ed25519Sign_rfc8032_test_vector_1" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.034"/>
+  <testcase name="ed25519Sign_rfc8032_test_vector_2" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.003"/>
+  <testcase name="evmSigner_different_nonces_produce_different_signatures" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="1.807"/>
+  <testcase name="bitcoinBuilder_produces_valid_transaction_structure" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="2.037"/>
+  <testcase name="bitcoinBuilder_rejects_insufficient_funds" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.574"/>
+  <testcase name="ed25519Sign_different_messages_different_signatures" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.007"/>
+  <testcase name="evmSigner_is_deterministic" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="1.731"/>
+  <testcase name="ecdsaSign_returns_valid_r_s_recoveryId" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.894"/>
+  <testcase name="ed25519Sign_produces_64_byte_signature" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.003"/>
+  <testcase name="evmSigner_produces_non_empty_signed_transaction" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.872"/>
+  <testcase name="ed25519Sign_is_deterministic" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.005"/>
+  <testcase name="solanaBuilder_is_deterministic" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.009"/>
+  <testcase name="solanaBuilder_produces_valid_transaction" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="0.006"/>
+  <testcase name="bitcoinBuilder_is_deterministic" classname="com.cryptx.cryptx.crypto.TransactionSigningTest" time="3.503"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

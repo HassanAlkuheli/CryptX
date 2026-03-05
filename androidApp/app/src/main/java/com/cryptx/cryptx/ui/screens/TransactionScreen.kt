@@ -26,9 +26,8 @@ fun TransactionScreen(
     var selectedCrypto by remember { mutableStateOf("BTC") }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
+        modifier = Modifier.fillMaxSize()
+            // Background is handled by parent PatternBackground
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -233,7 +232,7 @@ fun TransactionScreen(
                     onClick = {
                         viewModel.send(
                             toAddress,
-                            amount.toDoubleOrNull() ?: 0.0,
+                            amount,
                             selectedCrypto
                         )
                     },

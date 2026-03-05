@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.repository.WalletRepositoryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-03-05T23:02:22.983Z" hostname="DESKTOP-UC84C3H" time="0.011">
+  <properties/>
+  <testcase name="getBalanceBySymbol_existingSymbol_returnsBalance" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="getAddress_returnsValidAddress" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.002"/>
+  <testcase name="getPriceHistory_returnsHistory" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="getBalances_returnsAllBalances" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="getWallet_returnsWalletWithBalances" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="wallet_containsExpectedAssets" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="getBalanceBySymbol_nonExistingSymbol_returnsNull" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="sendTransaction_addsTransactionAndReturnsResult" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.001"/>
+  <testcase name="getWallet_totalBalanceIsPositive" classname="com.cryptx.cryptx.repository.WalletRepositoryTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

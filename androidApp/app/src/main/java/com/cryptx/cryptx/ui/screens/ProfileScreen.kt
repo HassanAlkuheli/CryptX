@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cryptx.cryptx.ui.components.ScreenHeader
 import com.cryptx.cryptx.ui.theme.*
-import com.cryptx.cryptx.viewmodel.ProfileViewModel
+import com.cryptx.cryptx.di.viewmodel.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
@@ -26,6 +26,10 @@ fun ProfileScreen(
     onBackClick: () -> Unit
 ) {
     val profileState by viewModel.state.collectAsState()
+    
+    // Auto-load profile
+    LaunchedEffect(Unit) { viewModel.loadProfile() }
+
     var isBiometricEnabled by remember { mutableStateOf(false) }
     var isDarkMode by remember { mutableStateOf(true) }
     var notificationsEnabled by remember { mutableStateOf(true) }
@@ -35,9 +39,8 @@ fun ProfileScreen(
     val displayName = profileState.profile?.name ?: "User"
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
+        modifier = Modifier.fillMaxSize()
+            // Background is handled by parent PatternBackground
     ) {
         Column(
             modifier = Modifier.fillMaxSize()

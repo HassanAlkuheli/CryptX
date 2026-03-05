@@ -2,6 +2,7 @@ package com.cryptx.cryptx.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -36,33 +37,9 @@ fun BalanceCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        SurfaceCard,
-                        SurfaceCard.copy(alpha = 0.95f)
-                    )
-                )
-            )
-    ) {
-        // Subtle glow effect inside the card
-        Canvas(
-            modifier = Modifier
-                .size(150.dp)
-                .offset(x = (-30).dp, y = (-30).dp)
-                .blur(50.dp)
-                .align(Alignment.TopStart)
-        ) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        GlowPurple.copy(alpha = 0.15f),
-                        Color.Transparent
-                    )
-                )
-            )
-        }
+            .border(color = Primary, width = 1.dp, shape = MaterialTheme.shapes.large)
 
+    ) {
         Column(
             modifier = Modifier.padding(24.dp)
         ) {
@@ -87,8 +64,8 @@ fun BalanceCard(
                             .background(
                                 Brush.linearGradient(
                                     colors = listOf(
-                                        AccentPurple.copy(alpha = 0.3f),
-                                        AccentPink.copy(alpha = 0.2f)
+                                        Primary.copy(alpha = 0.3f),
+                                        Primary.copy(alpha = 0.2f)
                                     )
                                 )
                             )

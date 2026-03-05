@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.crypto.EncryptedKeyBlobTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-03-05T22:53:55.314Z" hostname="DESKTOP-UC84C3H" time="98.539">
+  <properties/>
+  <testcase name="unlockWalletDoesNotLeakPlaintextToStorage" classname="com.cryptx.cryptx.crypto.EncryptedKeyBlobTest" time="33.35"/>
+  <testcase name="storedMnemonicIsEncryptedNotPlaintext" classname="com.cryptx.cryptx.crypto.EncryptedKeyBlobTest" time="16.54"/>
+  <testcase name="encryptedBlobIsHexEncoded" classname="com.cryptx.cryptx.crypto.EncryptedKeyBlobTest" time="16.159"/>
+  <testcase name="walletDeletionRemovesEncryptedMnemonic" classname="com.cryptx.cryptx.crypto.EncryptedKeyBlobTest" time="16.11"/>
+  <testcase name="wrongPinCannotDecryptMnemonic" classname="com.cryptx.cryptx.crypto.EncryptedKeyBlobTest" time="16.38"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

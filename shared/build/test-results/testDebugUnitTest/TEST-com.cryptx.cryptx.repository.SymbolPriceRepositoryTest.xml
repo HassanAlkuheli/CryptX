@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-03-05T23:02:22.963Z" hostname="DESKTOP-UC84C3H" time="0.008">
+  <properties/>
+  <testcase name="getPriceBySymbol_existingSymbol_returnsPrice" classname="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" time="0.002"/>
+  <testcase name="getPriceHistory_candlesHaveCorrectStructure" classname="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" time="0.001"/>
+  <testcase name="getPriceHistory_existingSymbol_returnsHistory" classname="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" time="0.002"/>
+  <testcase name="getPriceHistory_nonExistingSymbol_returnsNull" classname="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" time="0.001"/>
+  <testcase name="getAllPrices_returnsAllPrices" classname="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" time="0.001"/>
+  <testcase name="getPriceBySymbol_nonExistingSymbol_returnsNull" classname="com.cryptx.cryptx.repository.SymbolPriceRepositoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

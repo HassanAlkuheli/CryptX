@@ -50,7 +50,7 @@ fun BottomNavBar(
                     )
                 )
             )
-            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .padding(start = 24.dp, end = 24.dp, bottom = 26.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -144,8 +144,8 @@ private fun TransactionNavItem(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        AccentPurple,
-                        AccentPink
+                        Primary,
+                        Primary
                     )
                 )
             )

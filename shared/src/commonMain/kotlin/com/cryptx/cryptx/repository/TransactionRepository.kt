@@ -1,5 +1,6 @@
 package com.cryptx.cryptx.repository
 
+import com.cryptx.cryptx.core.util.BigDecimalString
 import com.cryptx.cryptx.domain.Transaction
 import com.cryptx.cryptx.domain.TransactionStatus
 
@@ -11,7 +12,7 @@ interface TransactionRepository {
     suspend fun getTransactionById(id: String): Transaction?
     suspend fun getTransactionsByAddress(address: String): List<Transaction>
     suspend fun getTransactionsByStatus(status: TransactionStatus): List<Transaction>
-    suspend fun addTransaction(from: String, to: String, amount: Double, symbol: String): Transaction
+    suspend fun addTransaction(from: String, to: String, amount: BigDecimalString, symbol: String): Transaction
 }
 
 class TransactionRepositoryImpl : TransactionRepository {
@@ -32,7 +33,7 @@ class TransactionRepositoryImpl : TransactionRepository {
         return TransactionDataSource.getTransactionsByStatus(status)
     }
 
-    override suspend fun addTransaction(from: String, to: String, amount: Double, symbol: String): Transaction {
+    override suspend fun addTransaction(from: String, to: String, amount: BigDecimalString, symbol: String): Transaction {
         return TransactionDataSource.addTransaction(from, to, amount, symbol)
     }
 }

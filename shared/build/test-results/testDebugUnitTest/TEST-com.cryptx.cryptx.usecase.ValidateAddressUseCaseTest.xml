@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-03-05T23:02:30.654Z" hostname="DESKTOP-UC84C3H" time="0.002">
+  <properties/>
+  <testcase name="evm_invalid_wrong_length" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.001"/>
+  <testcase name="solana_valid_address" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="evm_invalid_wrong_prefix" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="solana_invalid_contains_invalid_chars" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="generic_rejects_empty_address" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="solana_invalid_too_short" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="bitcoin_invalid_too_short" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="evm_valid_address" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="bitcoin_valid_testnet" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="bitcoin_valid_mainnet_p2sh" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="generic_accepts_any_valid_chain_address" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.001"/>
+  <testcase name="bitcoin_valid_mainnet_p2pkh" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="bitcoin_mainnet_rejected_for_testnet" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <testcase name="evm_invalid_non_hex_chars" classname="com.cryptx.cryptx.usecase.ValidateAddressUseCaseTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

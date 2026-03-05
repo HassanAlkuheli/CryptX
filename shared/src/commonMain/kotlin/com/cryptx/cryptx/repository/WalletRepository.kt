@@ -1,5 +1,6 @@
 package com.cryptx.cryptx.repository
 
+import com.cryptx.cryptx.core.util.BigDecimalString
 import com.cryptx.cryptx.domain.BalanceItem
 import com.cryptx.cryptx.domain.Wallet
 import com.cryptx.cryptx.domain.PriceHistory
@@ -14,7 +15,7 @@ interface WalletRepository {
     suspend fun getBalances(): List<BalanceItem>
     suspend fun getBalanceBySymbol(symbol: String): BalanceItem?
     suspend fun getPriceHistory(symbol: String): PriceHistory
-    suspend fun sendTransaction(to: String, amount: Double, symbol: String): Result<Transaction>
+    suspend fun sendTransaction(to: String, amount: BigDecimalString, symbol: String): Result<Transaction>
 }
 
 class WalletRepositoryImpl : WalletRepository {
@@ -39,7 +40,7 @@ class WalletRepositoryImpl : WalletRepository {
         return SymbolPriceDataSource.getPriceHistory(symbol) ?: PriceHistory(symbol = symbol, candles = emptyList())
     }
 
-    override suspend fun sendTransaction(to: String, amount: Double, symbol: String): Result<Transaction> {
+    override suspend fun sendTransaction(to: String, amount: BigDecimalString, symbol: String): Result<Transaction> {
         return try {
             val tx = TransactionDataSource.addTransaction(WalletDataSource.getAddress(), to, amount, symbol)
             Result.success(tx)

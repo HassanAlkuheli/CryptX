@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.crypto.PinLockoutTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-03-05T22:56:44.177Z" hostname="DESKTOP-UC84C3H" time="0.023">
+  <properties/>
+  <testcase name="seventhFailureTriggersFifteenMinuteLockout" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.004"/>
+  <testcase name="attemptCountStartsAtZero" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.002"/>
+  <testcase name="lockoutExpiresAfterTimeElapsed" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="formattedTimeIsEmptyWhenNotLocked" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.002"/>
+  <testcase name="formattedRemainingTimeShowsCorrectFormat" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="successfulPinResetsAttemptCounter" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="successAfterLockoutClearsLockout" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.002"/>
+  <testcase name="checkLockoutReturnsLockedDuringActiveLockout" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="tenthFailureTriggersWipe" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.002"/>
+  <testcase name="thirdFailureTriggersThirtySecondLockout" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="fifthFailureTriggersFiveMinuteLockout" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="customMaxAttemptsTriggersWipeAtThreshold" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="firstTwoFailuresDoNotLockout" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="checkLockoutReturnsWipedAfterMaxAttempts" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <testcase name="initialStateIsUnlocked" classname="com.cryptx.cryptx.crypto.PinLockoutTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

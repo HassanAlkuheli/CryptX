@@ -32,84 +32,65 @@ fun PatternBackground(
     content: @Composable () -> Unit
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0F0F1E),
-                        Color(0xFF0A0A15),
-                        Color(0xFF0F0F1E)
-                    )
-                )
-            )
+        modifier = modifier.fillMaxSize()
     ) {
-        // Glowing orb effects to break the darkness
-        if (showGlowEffects) {
-            // Purple glow - top right
-            GlowOrb(
-                color = GlowPurple.copy(alpha = 0.15f),
-                modifier = Modifier
-                    .size(300.dp)
-                    .offset(x = 150.dp, y = (-50).dp)
-                    .blur(100.dp)
-                    .align(Alignment.TopEnd)
-            )
-            
-            // Blue glow - center left
-            GlowOrb(
-                color = GlowBlue.copy(alpha = 0.12f),
-                modifier = Modifier
-                    .size(250.dp)
-                    .offset(x = (-100).dp, y = 200.dp)
-                    .blur(80.dp)
-                    .align(Alignment.CenterStart)
-            )
-            
-            // Pink glow - bottom center
-            GlowOrb(
-                color = GlowPink.copy(alpha = 0.08f),
-                modifier = Modifier
-                    .size(200.dp)
-                    .offset(y = 100.dp)
-                    .blur(60.dp)
-                    .align(Alignment.BottomCenter)
-            )
-        }
-
-        // Random direction lines pattern overlay
-        if (showRandomLines) {
-            Image(
-                painter = painterResource(id = R.drawable.linegoesrandomdirection),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(0.08f)
-            )
-        }
-
-        // Actual content
-        content()
-    }
-}
-
-@Composable
-fun GlowOrb(
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color,
-                    color.copy(alpha = color.alpha * 0.5f),
-                    Color.Transparent
-                ),
-                center = center,
-                radius = size.minDimension / 2
-            )
+        // 1. Solid Dark Background
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Zinc900)
         )
+
+        // 2. Glow Effects (Canvas with Radial Gradients)
+        // Using radial gradients is more performant and reliable than blur modifiers
+        if (showGlowEffects) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                // Top-Right Glow
+                val trColor = Primary
+                val trCenter = Offset(x = size.width, y = 0f)
+                val trRadius = size.maxDimension * 0.7f
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            trColor.copy(alpha = 0.3f),
+                            trColor.copy(alpha = 0.1f),
+                            Color.Transparent
+                        ),
+                        center = trCenter,
+                        radius = trRadius
+                    ),
+                    radius = trRadius,
+                    center = trCenter
+                )
+
+                // Bottom-Left Glow
+                val blColor = Primary
+                val blCenter = Offset(x = 0f, y = size.height)
+                val blRadius = size.maxDimension * 0.5f
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            blColor.copy(alpha = 0.2f),
+                            blColor.copy(alpha = 0.05f),
+                            Color.Transparent
+                        ),
+                        center = blCenter,
+                        radius = blRadius
+                    ),
+                    radius = blRadius,
+                    center = blCenter
+                )
+            }
+        }
+
+        // 3. Random direction lines pattern overlay
+        if (showRandomLines) {
+           // Random lines removed
+        }
+
+        // 4. Actual content (rendered on top of everything)
+        content()
     }
 }

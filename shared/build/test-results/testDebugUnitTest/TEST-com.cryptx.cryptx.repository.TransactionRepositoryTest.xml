@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.repository.TransactionRepositoryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-03-05T23:02:22.972Z" hostname="DESKTOP-UC84C3H" time="0.009">
+  <properties/>
+  <testcase name="getAllTransactions_returnsTransactions" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.002"/>
+  <testcase name="getTransactionById_existingId_returnsTransaction" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.001"/>
+  <testcase name="getTransactionsByStatus_pending_returnsPendingTransactions" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.001"/>
+  <testcase name="getTransactionsByAddress_returnsMatchingTransactions" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.001"/>
+  <testcase name="getTransactionsByStatus_success_returnsSuccessfulTransactions" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.002"/>
+  <testcase name="addTransaction_createsNewTransaction" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.001"/>
+  <testcase name="getTransactionById_nonExistingId_returnsNull" classname="com.cryptx.cryptx.repository.TransactionRepositoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

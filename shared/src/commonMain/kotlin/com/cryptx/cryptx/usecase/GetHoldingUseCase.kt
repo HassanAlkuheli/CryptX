@@ -1,5 +1,7 @@
 package com.cryptx.cryptx.usecase
 
+import com.cryptx.cryptx.core.util.DecimalOps
+import com.cryptx.cryptx.core.util.ZERO_DECIMAL
 import com.cryptx.cryptx.domain.Holding
 import com.cryptx.cryptx.domain.PriceHistory
 import com.cryptx.cryptx.repository.SymbolPriceRepository
@@ -13,9 +15,9 @@ class GetHoldingUseCase(
 
     suspend fun execute(symbol: String): Holding? {
         val balance = walletRepository.getBalanceBySymbol(symbol) ?: return null
-        val price = priceRepository.getPriceBySymbol(symbol)?.price ?: 0.0
+        val price = priceRepository.getPriceBySymbol(symbol)?.price ?: ZERO_DECIMAL
         val history: PriceHistory? = priceRepository.getPriceHistory(symbol)
-        val eq = price * balance.quantity
+        val eq = DecimalOps.multiply(price, balance.quantity)
 
         return Holding(
             symbol = balance.symbol,

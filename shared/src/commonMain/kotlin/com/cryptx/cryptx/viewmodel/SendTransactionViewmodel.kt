@@ -1,5 +1,6 @@
 package com.cryptx.cryptx.viewmodel
 
+import com.cryptx.cryptx.core.util.BigDecimalString
 import com.cryptx.cryptx.state.SendTransactionState
 import com.cryptx.cryptx.usecase.SendTransactionUseCase
 import com.cryptx.cryptx.usecase.ValidateAddressUseCase
@@ -35,7 +36,7 @@ class SendTransactionViewModel(
     /**
      * Send a transaction and update state accordingly.
      */
-    fun send(to: String, amount: Double, symbol: String) {
+    fun send(to: String, amount: BigDecimalString, symbol: String) {
         _state.value = SendTransactionState(isLoading = true, transaction = null, error = null)
         scope.launch {
             val result = sendTransactionUseCase.execute(to, amount, symbol)

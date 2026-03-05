@@ -1,5 +1,7 @@
 package com.cryptx.cryptx.usecase
 
+import com.cryptx.cryptx.core.util.BigDecimalString
+import com.cryptx.cryptx.core.util.DecimalOps
 import com.cryptx.cryptx.domain.Transaction
 import com.cryptx.cryptx.domain.TransactionStatus
 import com.cryptx.cryptx.repository.NetworkRepository
@@ -13,7 +15,7 @@ class SendTransactionUseCase(
 
     suspend fun execute(
         to: String,
-        amount: Double,
+        amount: BigDecimalString,
         symbol: String
     ): Result<Transaction> {
 
@@ -29,7 +31,7 @@ class SendTransactionUseCase(
         val balanceItem = wallet.balances.find { it.symbol == symbol }
             ?: return Result.failure(Exception("Symbol $symbol not found"))
 
-        if (balanceItem.quantity < amount) {
+        if (DecimalOps.compare(balanceItem.quantity, amount) < 0) {
             return Result.failure(Exception("Insufficient balance for $symbol"))
         }
 

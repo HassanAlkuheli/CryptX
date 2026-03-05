@@ -16,23 +16,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cryptx.cryptx.ui.components.*
 import com.cryptx.cryptx.ui.theme.*
-import com.cryptx.cryptx.viewmodel.WalletViewModel
+import com.cryptx.cryptx.di.viewmodel.WalletViewModel
 
 @Composable
 fun DashboardScreen(
     viewModel: WalletViewModel,
     onProfileClick: () -> Unit,
-    onSendClick: () -> Unit
+    onSendClick: () -> Unit,
+    onReceiveClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = onProfileClick
 ) {
     val walletState by viewModel.state.collectAsState()
     
+    // Auto-load wallet data
+    LaunchedEffect(Unit) { viewModel.loadWallet() }
+
     // Sort state: true = highest first, false = lowest first
     var sortHighestFirst by remember { mutableStateOf(true) }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
+        modifier = Modifier.fillMaxSize()
+            // Background is handled by parent PatternBackground
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -53,12 +57,12 @@ fun DashboardScreen(
                 }
 
                 // Calculate total balance from holdings
-                val totalBalance = walletState.holdings.sumOf { it.eqToUsdt }
+                val totalBalance = walletState.holdings.sumOf { it.eqToUsdt.toDoubleOrNull() ?: 0.0 }
 
                 // Balance Card with transaction button
                 item {
                     BalanceCard(
-                        balance = if (totalBalance > 0) totalBalance else 87430.12,
+                        balance = if (totalBalance > 0.0) totalBalance else 87430.12,
                         percentageChange = 10.2,
                         onTransactionClick = onSendClick,
                         modifier = Modifier.padding(horizontal = 20.dp)
@@ -116,8 +120,8 @@ fun DashboardScreen(
                         AssetItemData(
                             symbol = holding.symbol,
                             name = holding.name,
-                            quantity = holding.amount,
-                            value = holding.eqToUsdt,
+                            quantity = holding.amount.toDoubleOrNull() ?: 0.0,
+                            value = holding.eqToUsdt.toDoubleOrNull() ?: 0.0,
                             change = when (holding.symbol) {
                                 "ETH" -> 8.2
                                 "BTC" -> -2.1

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-03-05T23:02:22.999Z" hostname="DESKTOP-UC84C3H" time="0.011">
+  <properties/>
+  <testcase name="executeAll_returns_all_chain_addresses" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.003"/>
+  <testcase name="buildQrUri_polygon_includes_chain_id" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.0"/>
+  <testcase name="execute_returns_error_for_unsupported_chain_in_wallet" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.001"/>
+  <testcase name="buildQrUri_bnb_includes_chain_id" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.001"/>
+  <testcase name="execute_returns_solana_address_with_solana_uri" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.001"/>
+  <testcase name="buildQrUri_ethereum_sepolia" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.0"/>
+  <testcase name="buildQrUri_solana_devnet" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.0"/>
+  <testcase name="execute_returns_error_when_no_active_wallet" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.002"/>
+  <testcase name="execute_returns_bitcoin_address_with_bip21_uri" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.001"/>
+  <testcase name="execute_returns_ethereum_address_with_correct_qr_uri" classname="com.cryptx.cryptx.usecase.GenerateReceiveAddressUseCaseTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

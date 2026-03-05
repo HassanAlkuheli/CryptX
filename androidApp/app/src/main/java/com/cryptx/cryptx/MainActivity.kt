@@ -1,55 +1,50 @@
 package com.cryptx.cryptx
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.cryptx.cryptx.core.security.DeviceSecurityChecker
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.cryptx.cryptx.repository.NetworkRepositoryImpl
-import com.cryptx.cryptx.repository.WalletRepositoryImpl
-import com.cryptx.cryptx.repository.ProfileRepositoryImpl
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.cryptx.cryptx.navigation.AppNavGraph
+import com.cryptx.cryptx.navigation.Routes
 import com.cryptx.cryptx.ui.components.BottomNavBar
 import com.cryptx.cryptx.ui.components.NavItem
-import com.cryptx.cryptx.ui.screens.*
-import com.cryptx.cryptx.ui.theme.Background
 import com.cryptx.cryptx.ui.theme.CryptoWalletTheme
-import com.cryptx.cryptx.usecase.GetProfileUseCase
-import com.cryptx.cryptx.usecase.GetWalletUseCase
-import com.cryptx.cryptx.usecase.SendTransactionUseCase
-import com.cryptx.cryptx.usecase.ValidateAddressUseCase
-import com.cryptx.cryptx.viewmodel.ProfileViewModel
-import com.cryptx.cryptx.viewmodel.SendTransactionViewModel
-import com.cryptx.cryptx.viewmodel.WalletViewModel
+import com.cryptx.cryptx.ui.theme.PatternBackground
+import dagger.hilt.android.AndroidEntryPoint
 
-enum class Screen {
-    LANDING, DASHBOARD, CHARTS, TRANSACTION, SETTINGS, PROFILE
-}
-
+/**
+ * Main activity annotated with @AndroidEntryPoint for Hilt DI.
+ * Uses Jetpack Compose Navigation via NavHost/NavController.
+ */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Initialize repositories and use cases from shared module
-        val walletRepository = WalletRepositoryImpl()
-        val networkRepository = NetworkRepositoryImpl()
-        val profileRepository = ProfileRepositoryImpl()
-        val validateAddressUseCase = ValidateAddressUseCase()
-        val getWalletUseCase = GetWalletUseCase(walletRepository)
-        val sendTransactionUseCase = SendTransactionUseCase(walletRepository, networkRepository, validateAddressUseCase)
-        val getProfileUseCase = GetProfileUseCase(profileRepository)
+        // ── Security: prevent screenshots & screen recording ──
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE
+        )
 
-        // Create ViewModels from shared module
-        val walletViewModel = WalletViewModel(getWalletUseCase)
-        val sendViewModel = SendTransactionViewModel(sendTransactionUseCase, validateAddressUseCase)
-        val profileViewModel = ProfileViewModel(getProfileUseCase)
+        // ── Security: root detection warning ──
+        checkDeviceIntegrity()
 
         setContent {
             CryptoWalletTheme {
@@ -57,104 +52,89 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation(walletViewModel, sendViewModel, profileViewModel)
+                    val navController = rememberNavController()
+                    AppScaffold(navController)
                 }
             }
         }
+    }
 
-        // Load data on start
-        walletViewModel.loadWallet()
-        profileViewModel.loadProfile()
+    /**
+     * Checks if the device is rooted and shows a non-dismissable warning.
+     * The user can still use the app but is warned about the risks.
+     */
+    private fun checkDeviceIntegrity() {
+        if (DeviceSecurityChecker.isDeviceCompromised()) {
+            val details = DeviceSecurityChecker.compromiseDetails()
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Security Warning")
+                .setMessage(
+                    "This device appears to be rooted. " +
+                    "Using a crypto wallet on a rooted device poses serious security risks. " +
+                    "Your private keys may be exposed to malicious applications.\n\n" +
+                    "Details: $details"
+                )
+                .setPositiveButton("I Understand the Risks") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setCancelable(false)
+                .show()
+        }
     }
 }
 
+/**
+ * Top-level scaffold with NavHost and BottomNavBar.
+ * The bottom bar is hidden on landing, create-wallet, and import-wallet screens.
+ */
 @Composable
-fun AppNavigation(
-    walletViewModel: WalletViewModel,
-    sendViewModel: SendTransactionViewModel,
-    profileViewModel: ProfileViewModel
-) {
-    val currentScreen = remember { mutableStateOf(Screen.LANDING) }
-    val showBottomNav = currentScreen.value != Screen.LANDING
+fun AppScaffold(navController: NavHostController) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
-    ) {
+    val bottomBarRoutes = setOf(
+        Routes.HOME, Routes.CHARTS, Routes.SEND,
+        Routes.SETTINGS, Routes.PROFILE
+    )
+    val showBottomNav = currentRoute in bottomBarRoutes
+
+    PatternBackground {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Main content area
+            // Main content
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
             ) {
-                when (currentScreen.value) {
-                    Screen.LANDING -> {
-                        LandingScreen(
-                            onGetStarted = { currentScreen.value = Screen.DASHBOARD }
-                        )
-                    }
-
-                    Screen.DASHBOARD -> {
-                        DashboardScreen(
-                            viewModel = walletViewModel,
-                            onProfileClick = { currentScreen.value = Screen.PROFILE },
-                            onSendClick = { currentScreen.value = Screen.TRANSACTION }
-                        )
-                    }
-
-                    Screen.TRANSACTION -> {
-                        TransactionScreen(
-                            viewModel = sendViewModel,
-                            onBackClick = { currentScreen.value = Screen.DASHBOARD }
-                        )
-                    }
-
-                    Screen.PROFILE -> {
-                        ProfileScreen(
-                            viewModel = profileViewModel,
-                            onBackClick = { currentScreen.value = Screen.DASHBOARD }
-                        )
-                    }
-                    
-                    Screen.CHARTS -> {
-                        // Placeholder for Charts screen - reuse Dashboard for now
-                        DashboardScreen(
-                            viewModel = walletViewModel,
-                            onProfileClick = { currentScreen.value = Screen.PROFILE },
-                            onSendClick = { currentScreen.value = Screen.TRANSACTION }
-                        )
-                    }
-                    
-                    Screen.SETTINGS -> {
-                        // Placeholder for Settings screen - reuse Profile for now
-                        ProfileScreen(
-                            viewModel = profileViewModel,
-                            onBackClick = { currentScreen.value = Screen.DASHBOARD }
-                        )
-                    }
-                }
+                AppNavGraph(navController = navController)
             }
 
-            // Bottom Navigation Bar (hidden on landing)
+            // Bottom Navigation Bar
             if (showBottomNav) {
                 BottomNavBar(
-                    selectedItem = when (currentScreen.value) {
-                        Screen.DASHBOARD -> NavItem.HOME
-                        Screen.CHARTS -> NavItem.CHARTS
-                        Screen.TRANSACTION -> NavItem.TRANSACTION
-                        Screen.SETTINGS -> NavItem.SETTINGS
-                        Screen.PROFILE -> NavItem.PROFILE
+                    selectedItem = when (currentRoute) {
+                        Routes.HOME -> NavItem.HOME
+                        Routes.CHARTS -> NavItem.CHARTS
+                        Routes.SEND -> NavItem.TRANSACTION
+                        Routes.SETTINGS -> NavItem.SETTINGS
+                        Routes.PROFILE -> NavItem.PROFILE
                         else -> NavItem.HOME
                     },
                     onItemSelected = { navItem ->
-                        currentScreen.value = when (navItem) {
-                            NavItem.HOME -> Screen.DASHBOARD
-                            NavItem.CHARTS -> Screen.CHARTS
-                            NavItem.TRANSACTION -> Screen.TRANSACTION
-                            NavItem.SETTINGS -> Screen.SETTINGS
-                            NavItem.PROFILE -> Screen.PROFILE
+                        val route = when (navItem) {
+                            NavItem.HOME -> Routes.HOME
+                            NavItem.CHARTS -> Routes.CHARTS
+                            NavItem.TRANSACTION -> Routes.SEND
+                            NavItem.SETTINGS -> Routes.SETTINGS
+                            NavItem.PROFILE -> Routes.PROFILE
+                        }
+                        // Avoid duplicate navigation
+                        if (route != currentRoute) {
+                            navController.navigate(route) {
+                                popUpTo(Routes.HOME) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     }
                 )

@@ -1,5 +1,6 @@
 package com.cryptx.cryptx.repository
 
+import com.cryptx.cryptx.core.util.BigDecimalString
 import com.cryptx.cryptx.domain.Transaction
 import com.cryptx.cryptx.domain.TransactionStatus
 
@@ -13,7 +14,7 @@ object TransactionDataSource {
             id = "tx_001",
             from = "0x1234567890abcdef1234567890abcdef12345678",
             to = "0xabcdef1234567890abcdef1234567890abcdef12",
-            amount = 0.5,
+            amount = "0.5",
             symbol = "BTC",
             status = TransactionStatus.SUCCESS
         ),
@@ -21,7 +22,7 @@ object TransactionDataSource {
             id = "tx_002",
             from = "0x1234567890abcdef1234567890abcdef12345678",
             to = "0x9876543210fedcba9876543210fedcba98765432",
-            amount = 2.0,
+            amount = "2",
             symbol = "ETH",
             status = TransactionStatus.SUCCESS
         ),
@@ -29,7 +30,7 @@ object TransactionDataSource {
             id = "tx_003",
             from = "0xabcdef1234567890abcdef1234567890abcdef12",
             to = "0x1234567890abcdef1234567890abcdef12345678",
-            amount = 100.0,
+            amount = "100",
             symbol = "USDT",
             status = TransactionStatus.PENDING
         ),
@@ -37,7 +38,7 @@ object TransactionDataSource {
             id = "tx_004",
             from = "0x1234567890abcdef1234567890abcdef12345678",
             to = "0xfedcba9876543210fedcba9876543210fedcba98",
-            amount = 5.0,
+            amount = "5",
             symbol = "SOL",
             status = TransactionStatus.FAILED
         )
@@ -56,7 +57,7 @@ object TransactionDataSource {
     fun getTransactionsByStatus(status: TransactionStatus): List<Transaction> =
         transactions.filter { it.status == status }
 
-    fun addTransaction(from: String, to: String, amount: Double, symbol: String): Transaction {
+    fun addTransaction(from: String, to: String, amount: BigDecimalString, symbol: String): Transaction {
         val txId = transactionCounter++
         val paddedId = txId.toString().padStart(3, '0')
         val newTransaction = Transaction(
