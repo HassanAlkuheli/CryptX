@@ -1,0 +1,146 @@
+-- CryptX Database Schema
+-- Encrypted with SQLCipher (AES-256)
+
+-- Wallet table: stores encrypted wallet data
+CREATE TABLE wallet (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    encrypted_mnemonic TEXT NOT NULL,
+    encryption_salt TEXT NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+);
+
+-- Account table: stores derived accounts per chain
+CREATE TABLE account (
+    id TEXT NOT NULL PRIMARY KEY,
+    wallet_id TEXT NOT NULL,
+    chain TEXT NOT NULL,
+    address TEXT NOT NULL,
+    derivation_path TEXT NOT NULL,
+    FOREIGN KEY (wallet_id) REFERENCES wallet(id) ON DELETE CASCADE
+);
+
+-- Transaction record: local cache of transactions
+CREATE TABLE transaction_record (
+    id TEXT NOT NULL PRIMARY KEY,
+    wallet_id TEXT NOT NULL,
+    chain TEXT NOT NULL,
+    from_address TEXT NOT NULL,
+    to_address TEXT NOT NULL,
+    amount TEXT NOT NULL,
+    fee TEXT,
+    tx_hash TEXT,
+    status TEXT NOT NULL DEFAULT 'PENDING',
+    timestamp INTEGER NOT NULL,
+    block_number INTEGER,
+    FOREIGN KEY (wallet_id) REFERENCES wallet(id) ON DELETE CASCADE
+);
+
+-- Token balance cache
+CREATE TABLE token_balance (
+    id TEXT NOT NULL PRIMARY KEY,
+    account_id TEXT NOT NULL,
+    contract_address TEXT,
+    symbol TEXT NOT NULL,
+    name TEXT NOT NULL,
+    decimals INTEGER NOT NULL,
+    balance TEXT NOT NULL DEFAULT '0',
+    last_updated INTEGER NOT NULL,
+    FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE
+);
+
+-- Price cache
+CREATE TABLE price_cache (
+    symbol TEXT NOT NULL PRIMARY KEY,
+    usd_price TEXT NOT NULL,
+    change_24h TEXT,
+    last_updated INTEGER NOT NULL
+);
+
+-- PIN attempt tracking for lockout
+CREATE TABLE pin_attempts (
+    wallet_id TEXT NOT NULL PRIMARY KEY,
+    failed_count INTEGER NOT NULL DEFAULT 0,
+    last_attempt_at INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (wallet_id) REFERENCES wallet(id) ON DELETE CASCADE
+);
+
+-- Wallet queries
+getActiveWallet:
+SELECT * FROM wallet WHERE is_active = 1 LIMIT 1;
+
+getAllWallets:
+SELECT * FROM wallet ORDER BY created_at DESC;
+
+getWalletById:
+SELECT * FROM wallet WHERE id = ?;
+
+insertWallet:
+INSERT INTO wallet(id, name, encrypted_mnemonic, encryption_salt, is_active, created_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+setActiveWallet:
+UPDATE wallet SET is_active = CASE WHEN id = ? THEN 1 ELSE 0 END;
+
+deleteWallet:
+DELETE FROM wallet WHERE id = ?;
+
+-- Account queries
+getAccountsByWalletId:
+SELECT * FROM account WHERE wallet_id = ?;
+
+getAccountByChain:
+SELECT * FROM account WHERE wallet_id = ? AND chain = ?;
+
+insertAccount:
+INSERT INTO account(id, wallet_id, chain, address, derivation_path)
+VALUES (?, ?, ?, ?, ?);
+
+deleteAccountsByWalletId:
+DELETE FROM account WHERE wallet_id = ?;
+
+-- Transaction queries
+getTransactionsByWallet:
+SELECT * FROM transaction_record WHERE wallet_id = ? ORDER BY timestamp DESC LIMIT ?;
+
+getTransactionByHash:
+SELECT * FROM transaction_record WHERE tx_hash = ?;
+
+insertTransaction:
+INSERT INTO transaction_record(id, wallet_id, chain, from_address, to_address, amount, fee, tx_hash, status, timestamp, block_number)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateTransactionStatus:
+UPDATE transaction_record SET status = ?, block_number = ? WHERE id = ?;
+
+-- Token balance queries
+getTokenBalancesByAccount:
+SELECT * FROM token_balance WHERE account_id = ?;
+
+upsertTokenBalance:
+INSERT OR REPLACE INTO token_balance(id, account_id, contract_address, symbol, name, decimals, balance, last_updated)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Price cache queries
+getCachedPrice:
+SELECT * FROM price_cache WHERE symbol = ?;
+
+getAllCachedPrices:
+SELECT * FROM price_cache;
+
+upsertPrice:
+INSERT OR REPLACE INTO price_cache(symbol, usd_price, change_24h, last_updated)
+VALUES (?, ?, ?, ?);
+
+-- PIN attempt queries
+getPinAttempts:
+SELECT * FROM pin_attempts WHERE wallet_id = ?;
+
+upsertPinAttempts:
+INSERT OR REPLACE INTO pin_attempts(wallet_id, failed_count, last_attempt_at, locked_until)
+VALUES (?, ?, ?, ?);
+
+resetPinAttempts:
+UPDATE pin_attempts SET failed_count = 0, locked_until = 0 WHERE wallet_id = ?;

@@ -1,53 +1,56 @@
 # Gradle
 .gradle/
 build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
 gradle-app.setting
-!gradle-wrapper.jar
-!gradle-wrapper.properties
 
-# IntelliJ IDEA
+# IDE
 .idea/
 *.iml
 *.ipr
 *.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local configuration (contains API keys)
+local.properties
+
+# Kotlin
+.kotlin/
+*.klib
 
 # Android
 *.apk
+*.aab
 *.aar
 *.dex
 *.class
+*.keystore
+*.jks
 bin/
 gen/
 
 # iOS
+iosApp/Pods/
+iosApp/.symlinks/
 *.dSYM/
 *.ipa
 *.xcuserdatad
 xcuserdata/
 
-# macOS
-.DS_Store
-
-# Windows
-Thumbs.db
-
-# Kotlin
-.kotlin/
-
-# Logs
+# Misc
 *.log
-
-# Temporary files
 *.tmp
 *.swp
 *.bak
-
-# Node.js (if any)
+test_full.txt
+test_file.txt
+test_output*.txt
+test_other.txt
+build_output.txt
+compile_test_output.txt
 node_modules/
-npm-debug.log*
-
-# VS Code
-.vscode/
-
-# Local properties
-local.properties

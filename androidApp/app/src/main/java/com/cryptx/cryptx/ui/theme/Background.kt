@@ -3,10 +3,12 @@ package com.cryptx.cryptx.ui.theme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,84 +34,91 @@ fun PatternBackground(
     content: @Composable () -> Unit
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0F0F1E),
-                        Color(0xFF0A0A15),
-                        Color(0xFF0F0F1E)
+        modifier = modifier.fillMaxSize()
+    ) {
+        // 1. Deep gradient background for richer glass contrast
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            BackgroundDeep,
+                            MaterialTheme.colorScheme.background,
+                            BackgroundDeep
+                        )
                     )
                 )
-            )
-    ) {
-        // Glowing orb effects to break the darkness
-        if (showGlowEffects) {
-            // Purple glow - top right
-            GlowOrb(
-                color = GlowPurple.copy(alpha = 0.15f),
-                modifier = Modifier
-                    .size(300.dp)
-                    .offset(x = 150.dp, y = (-50).dp)
-                    .blur(100.dp)
-                    .align(Alignment.TopEnd)
-            )
-            
-            // Blue glow - center left
-            GlowOrb(
-                color = GlowBlue.copy(alpha = 0.12f),
-                modifier = Modifier
-                    .size(250.dp)
-                    .offset(x = (-100).dp, y = 200.dp)
-                    .blur(80.dp)
-                    .align(Alignment.CenterStart)
-            )
-            
-            // Pink glow - bottom center
-            GlowOrb(
-                color = GlowPink.copy(alpha = 0.08f),
-                modifier = Modifier
-                    .size(200.dp)
-                    .offset(y = 100.dp)
-                    .blur(60.dp)
-                    .align(Alignment.BottomCenter)
-            )
-        }
-
-        // Random direction lines pattern overlay
-        if (showRandomLines) {
-            Image(
-                painter = painterResource(id = R.drawable.linegoesrandomdirection),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(0.08f)
-            )
-        }
-
-        // Actual content
-        content()
-    }
-}
-
-@Composable
-fun GlowOrb(
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color,
-                    color.copy(alpha = color.alpha * 0.5f),
-                    Color.Transparent
-                ),
-                center = center,
-                radius = size.minDimension / 2
-            )
         )
+
+        // 2. Glow Effects only in dark mode
+        val isDark = MaterialTheme.colorScheme.background == Zinc900
+        if (showGlowEffects && isDark) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                // Top-Right Glow
+                val trColor = Primary
+                val trCenter = Offset(x = size.width, y = 0f)
+                val trRadius = size.maxDimension * 0.7f
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            trColor.copy(alpha = 0.3f),
+                            trColor.copy(alpha = 0.1f),
+                            Color.Transparent
+                        ),
+                        center = trCenter,
+                        radius = trRadius
+                    ),
+                    radius = trRadius,
+                    center = trCenter
+                )
+
+                // Bottom-Left Glow
+                val blColor = Primary
+                val blCenter = Offset(x = 0f, y = size.height)
+                val blRadius = size.maxDimension * 0.5f
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            blColor.copy(alpha = 0.2f),
+                            blColor.copy(alpha = 0.05f),
+                            Color.Transparent
+                        ),
+                        center = blCenter,
+                        radius = blRadius
+                    ),
+                    radius = blRadius,
+                    center = blCenter
+                )
+
+                // Center-left subtle cyan accent
+                val clColor = Accent
+                val clCenter = Offset(x = size.width * 0.15f, y = size.height * 0.5f)
+                val clRadius = size.maxDimension * 0.35f
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            clColor.copy(alpha = 0.06f),
+                            Color.Transparent
+                        ),
+                        center = clCenter,
+                        radius = clRadius
+                    ),
+                    radius = clRadius,
+                    center = clCenter
+                )
+            }
+        }
+
+        // 3. Random direction lines pattern overlay
+        if (showRandomLines) {
+           // Random lines removed
+        }
+
+        // 4. Actual content (rendered on top of everything)
+        content()
     }
 }
