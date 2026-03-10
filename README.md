@@ -1,5 +1,7 @@
 # CryptX — Kotlin Multiplatform Crypto Wallet
 
+> **This is a publicly shareable version of CryptX.** All API keys and secrets have been removed. To run the project, supply your own keys in `local.properties` (see [Configuration](#configuration)).
+
 > A production-grade, security-first cryptocurrency wallet built with **Kotlin Multiplatform** targeting Android and iOS. Features pure-Kotlin cryptography, ERC-20 token support, WalletConnect v2 dApp integration, and a glassmorphism UI.
 
 ---
@@ -184,4 +186,6 @@ Unit tests live in `shared/src/commonTest/`:
 
 ## License
 
-This project is a personal portfolio piece. All rights reserved.
+MIT License — see [LICENSE](LICENSE) for details.
+
+This project is a personal portfolio piece by **Hassan Alkuheli**, publicly shared for educational and demonstration purposes.

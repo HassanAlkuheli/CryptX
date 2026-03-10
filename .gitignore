@@ -35,4 +35,8 @@ iosApp/Flutter/
 *.tmp
 *.swp
 test_full.txt
+test_file.txt
+test_output*.txt
+test_other.txt
 build_output.txt
+compile_test_output.txt
