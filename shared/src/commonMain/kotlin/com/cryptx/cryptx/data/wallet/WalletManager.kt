@@ -11,6 +11,7 @@ import com.cryptx.cryptx.crypto.sha256
 import com.cryptx.cryptx.domain.model.AccountInfo
 import com.cryptx.cryptx.domain.model.UnlockedAccount
 import com.cryptx.cryptx.domain.model.UnlockedWallet
+import com.cryptx.cryptx.domain.model.WalletCreationResult
 import com.cryptx.cryptx.domain.model.WalletInfo
 import com.cryptx.cryptx.domain.repository.WalletCoreRepository
 import com.cryptx.cryptx.platform.SecureStorage
@@ -48,10 +49,13 @@ class WalletManager(
         name: String,
         pin: String,
         wordCount: Int
-    ): DomainResult<WalletInfo> = withContext(Dispatchers.Default) {
+    ): DomainResult<WalletCreationResult> = withContext(Dispatchers.Default) {
         try {
             // 1. Generate mnemonic
             val mnemonic = Mnemonic.generate(wordCount)
+            // Keep the words for the caller so they can show the backup screen
+            // without a costly decrypt round-trip.
+            val words = mnemonic.split(" ")
 
             // 2. Derive seed
             val seed = Mnemonic.toSeed(mnemonic)
@@ -99,7 +103,7 @@ class WalletManager(
             // Clean up sensitive data
             seed.fill(0)
 
-            DomainResult.Success(walletInfo)
+            DomainResult.Success(WalletCreationResult(walletInfo, words))
         } catch (e: Exception) {
             DomainResult.Error(e.message ?: "Failed to create wallet", e)
         }
@@ -118,11 +122,30 @@ class WalletManager(
             val seed = Mnemonic.toSeed(mnemonic)
             val walletId = sha256(seed).copyOfRange(0, 16).toHexString()
 
-            // Check if wallet already exists
+            // Check if wallet already exists — if so, upgrade chains and activate
             val existingWallets = getWalletList()
             if (walletId in existingWallets) {
+                // Upgrade: derive any missing mainnet chain accounts
+                val existingInfo = loadWalletInfo(walletId)
+                val existingChains = existingInfo?.accounts?.map { it.chain }?.toSet() ?: emptySet()
+                val neededChains = defaultChains().filter { it !in existingChains }
+                if (neededChains.isNotEmpty()) {
+                    val newAccounts = deriveAccountsFromSeed(seed, walletId, neededChains)
+                    // Update account count
+                    val updatedAccounts = (existingInfo?.accounts ?: emptyList()) + newAccounts.map { it.first }
+                    val updatedWalletInfo = existingInfo?.copy(accounts = updatedAccounts)
+                        ?: return@withContext DomainResult.Error("Wallet data corrupted")
+                    storeWalletInfo(updatedWalletInfo)
+                    newAccounts.forEach { (accountInfo, _) ->
+                        storeAccountInfo(walletId, accountInfo)
+                    }
+                }
                 seed.fill(0)
-                return@withContext DomainResult.Error("Wallet already exists")
+                // Set the existing wallet as active and return it
+                setActiveWallet(walletId)
+                val finalInfo = loadWalletInfo(walletId)
+                    ?: return@withContext DomainResult.Error("Wallet data corrupted")
+                return@withContext DomainResult.Success(finalInfo)
             }
 
             // Derive accounts
@@ -342,6 +365,47 @@ class WalletManager(
         return walletInfo?.accounts ?: emptyList()
     }
 
+    override suspend fun upgradeWalletChains(
+        walletId: String,
+        pin: String
+    ): DomainResult<WalletInfo> = withContext(Dispatchers.Default) {
+        try {
+            val existingInfo = loadWalletInfo(walletId)
+                ?: return@withContext DomainResult.Error("Wallet not found")
+
+            val existingChains = existingInfo.accounts.map { it.chain }.toSet()
+            val neededChains = defaultChains().filter { it !in existingChains }
+
+            if (neededChains.isEmpty()) {
+                return@withContext DomainResult.Success(existingInfo)
+            }
+
+            // Decrypt mnemonic to get seed
+            val encryptedHex = secureStorage.retrieve("$PREFIX_ENCRYPTED_MNEMONIC$walletId")
+                ?: return@withContext DomainResult.Error("Wallet data not found")
+            val encrypted = hexToByteArray(encryptedHex)
+            val mnemonicBytes = KeyEncryption.decryptWithPin(encrypted, pin)
+            val mnemonic = mnemonicBytes.decodeToString()
+            val seed = Mnemonic.toSeed(mnemonic)
+
+            // Derive accounts for missing chains
+            val newAccounts = deriveAccountsFromSeed(seed, walletId, neededChains)
+            seed.fill(0)
+
+            // Update stored wallet
+            val updatedAccounts = existingInfo.accounts + newAccounts.map { it.first }
+            val updatedWalletInfo = existingInfo.copy(accounts = updatedAccounts)
+            storeWalletInfo(updatedWalletInfo)
+            newAccounts.forEach { (accountInfo, _) ->
+                storeAccountInfo(walletId, accountInfo)
+            }
+
+            DomainResult.Success(updatedWalletInfo)
+        } catch (e: Exception) {
+            DomainResult.Error(e.message ?: "Failed to upgrade wallet chains", e)
+        }
+    }
+
     override suspend fun verifyPin(walletId: String, pin: String): Boolean {
         return try {
             val encryptedHex = secureStorage.retrieve("$PREFIX_ENCRYPTED_MNEMONIC$walletId")
@@ -356,7 +420,7 @@ class WalletManager(
 
     // -- Private Helpers --
 
-    private fun defaultChains(): List<Chain> = listOf(Chain.ETHEREUM, Chain.BITCOIN)
+    private fun defaultChains(): List<Chain> = Chain.mainnetChains()
 
     private fun deriveAccountsFromSeed(
         seed: ByteArray,

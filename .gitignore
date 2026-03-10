@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Local configuration (contains API keys)
+local.properties
+
+# Kotlin/Native
+*.klib
+
+# Android
+*.apk
+*.aab
+*.dex
+*.class
+*.keystore
+*.jks
+
+# iOS
+iosApp/Pods/
+iosApp/.symlinks/
+iosApp/Flutter/
+
+# Misc
+*.log
+*.tmp
+*.swp
+test_full.txt
+build_output.txt

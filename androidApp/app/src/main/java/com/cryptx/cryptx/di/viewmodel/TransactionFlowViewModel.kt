@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cryptx.cryptx.core.config.Chain
 import com.cryptx.cryptx.core.util.DomainResult
+import com.cryptx.cryptx.data.blockchain.PortfolioAsset
+import com.cryptx.cryptx.data.blockchain.PortfolioRepository
 import com.cryptx.cryptx.domain.model.FeeEstimate
 import com.cryptx.cryptx.usecase.EstimateFeeUseCase
 import com.cryptx.cryptx.usecase.TransactionUseCase
@@ -19,6 +21,8 @@ import javax.inject.Inject
  */
 data class SendFlowState(
     val selectedChain: Chain = Chain.ETHEREUM,
+    val selectedToken: PortfolioAsset? = null,  // null = native token
+    val availableTokens: List<PortfolioAsset> = emptyList(),
     val toAddress: String = "",
     val amount: String = "",
     val pin: String = "",
@@ -41,7 +45,8 @@ enum class SendStep { INPUT, CONFIRM, SENDING, SUCCESS, ERROR }
 class TransactionFlowViewModel @Inject constructor(
     private val transactionUseCase: TransactionUseCase,
     private val estimateFeeUseCase: EstimateFeeUseCase,
-    private val validateAddressUseCase: ValidateAddressUseCase
+    private val validateAddressUseCase: ValidateAddressUseCase,
+    private val portfolioRepository: PortfolioRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SendFlowState())
@@ -50,6 +55,8 @@ class TransactionFlowViewModel @Inject constructor(
     fun selectChain(chain: Chain) {
         _state.value = _state.value.copy(
             selectedChain = chain,
+            selectedToken = null,
+            availableTokens = emptyList(),
             feeEstimate = estimateFeeUseCase.getDefaultFee(chain),
             isAddressValid = false,
             toAddress = "",
@@ -58,6 +65,22 @@ class TransactionFlowViewModel @Inject constructor(
             error = null,
             step = SendStep.INPUT
         )
+        // Load available tokens for this chain
+        loadTokensForChain(chain)
+    }
+
+    fun selectToken(token: PortfolioAsset?) {
+        _state.value = _state.value.copy(selectedToken = token, error = null)
+    }
+
+    private fun loadTokensForChain(chain: Chain) {
+        viewModelScope.launch {
+            try {
+                val portfolio = portfolioRepository.getPortfolio()
+                val tokensForChain = portfolio.filter { it.chain == chain }
+                _state.value = _state.value.copy(availableTokens = tokensForChain)
+            } catch (_: Exception) { /* tokens unavailable */ }
+        }
     }
 
     fun updateAddress(address: String) {
@@ -122,12 +145,28 @@ class TransactionFlowViewModel @Inject constructor(
 
         _state.value = s.copy(step = SendStep.SENDING, isSending = true, error = null)
         viewModelScope.launch {
-            when (val result = transactionUseCase.sendNativeToken(
-                chain = s.selectedChain,
-                toAddress = s.toAddress,
-                amount = s.amount,
-                pin = s.pin
-            )) {
+            val token = s.selectedToken
+            val contract = token?.contractAddress
+            val result = if (token != null && contract != null) {
+                // ERC-20 token send
+                transactionUseCase.sendErc20Token(
+                    chain = s.selectedChain,
+                    contractAddress = contract,
+                    toAddress = s.toAddress,
+                    amount = s.amount,
+                    decimals = token.decimals,
+                    pin = s.pin
+                )
+            } else {
+                // Native token send
+                transactionUseCase.sendNativeToken(
+                    chain = s.selectedChain,
+                    toAddress = s.toAddress,
+                    amount = s.amount,
+                    pin = s.pin
+                )
+            }
+            when (result) {
                 is DomainResult.Success -> _state.value = _state.value.copy(
                     step = SendStep.SUCCESS,
                     isSending = false,

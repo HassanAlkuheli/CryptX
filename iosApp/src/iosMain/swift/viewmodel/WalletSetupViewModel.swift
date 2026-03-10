@@ -124,28 +124,17 @@ class WalletSetupViewModel: ObservableObject {
                     self.createState.error = error.localizedDescription
                     return
                 }
-                guard let walletInfo = result else {
+                guard let creation = result else {
                     self.createState.isCreating = false
                     self.createState.error = "Failed to create wallet"
                     return
                 }
 
-                // Export mnemonic for backup display
-                self.walletCoreRepository.exportMnemonic(walletId: walletInfo.id, pin: pin) { [weak self] mnResult, mnError in
-                    DispatchQueue.main.async {
-                        guard let self = self else { return }
-                        if let mnemonic = mnResult {
-                            self.createState.mnemonic = mnemonic.components(separatedBy: " ")
-                            self.createState.isCreating = false
-                            self.createState.step = .mnemonic
-                        } else {
-                            self.createState.isCreating = false
-                            self.createState.isCreated = true
-                            self.createState.step = .done
-                            self.createState.mnemonic = ["(mnemonic secured)"]
-                        }
-                    }
-                }
+                // Mnemonic is returned directly from createWallet — no decrypt needed
+                let words = creation.mnemonic as? [String] ?? []
+                self.createState.mnemonic = words
+                self.createState.isCreating = false
+                self.createState.step = .mnemonic
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.cryptx.cryptx.di.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cryptx.cryptx.core.util.DomainResult
@@ -43,6 +44,10 @@ enum class ImportWalletStep { NAME, PIN, MNEMONIC, DONE }
 class WalletSetupViewModel @Inject constructor(
     private val walletCoreRepository: WalletCoreRepository
 ) : ViewModel() {
+
+    companion object {
+        private const val TAG = "WalletSetupVM"
+    }
 
     private val _createState = MutableStateFlow(CreateWalletState())
     val createState: StateFlow<CreateWalletState> = _createState
@@ -108,39 +113,37 @@ class WalletSetupViewModel @Inject constructor(
     private fun createWallet() {
         val s = _createState.value
         _createState.value = s.copy(isCreating = true, error = null)
+        Log.d(TAG, "createWallet: starting for name='${s.walletName}'")
 
         viewModelScope.launch {
-            when (val result = walletCoreRepository.createWallet(s.walletName, s.pin)) {
-                is DomainResult.Success -> {
-                    val info = result.data
-                    // Retrieve mnemonic to show the user (they must back it up)
-                    when (val mnResult = walletCoreRepository.exportMnemonic(info.id, s.pin)) {
-                        is DomainResult.Success -> {
-                            val words = mnResult.data.split(" ")
-                            _createState.value = _createState.value.copy(
-                                mnemonic = words,
-                                isCreating = false,
-                                step = CreateWalletStep.MNEMONIC
-                            )
-                        }
-                        is DomainResult.Error -> {
-                            _createState.value = _createState.value.copy(
-                                isCreating = false,
-                                isCreated = true,
-                                step = CreateWalletStep.DONE,
-                                mnemonic = listOf("(mnemonic secured)")
-                            )
-                        }
-                        else -> { /* Loading — no-op */ }
+            try {
+                when (val result = walletCoreRepository.createWallet(s.walletName, s.pin)) {
+                    is DomainResult.Success -> {
+                        val creation = result.data
+                        Log.d(TAG, "createWallet: wallet created id=${creation.walletInfo.id}, accounts=${creation.walletInfo.accounts.size}")
+                        // Mnemonic is returned directly from createWallet — no decrypt needed
+                        Log.d(TAG, "createWallet: mnemonic ready, ${creation.mnemonic.size} words")
+                        _createState.value = _createState.value.copy(
+                            mnemonic = creation.mnemonic,
+                            isCreating = false,
+                            step = CreateWalletStep.MNEMONIC
+                        )
                     }
+                    is DomainResult.Error -> {
+                        Log.e(TAG, "createWallet: FAILED: ${result.message}", result.cause)
+                        _createState.value = _createState.value.copy(
+                            isCreating = false,
+                            error = result.message
+                        )
+                    }
+                    else -> { /* Loading — no-op */ }
                 }
-                is DomainResult.Error -> {
-                    _createState.value = _createState.value.copy(
-                        isCreating = false,
-                        error = result.message
-                    )
-                }
-                else -> { /* Loading — no-op */ }
+            } catch (e: Exception) {
+                Log.e(TAG, "createWallet: unexpected exception", e)
+                _createState.value = _createState.value.copy(
+                    isCreating = false,
+                    error = e.message ?: "Unexpected error"
+                )
             }
         }
     }
@@ -213,27 +216,38 @@ class WalletSetupViewModel @Inject constructor(
         }
 
         _importState.value = s.copy(isImporting = true, error = null)
+        Log.d(TAG, "importWallet: starting for name='${s.walletName}', wordCount=${words.size}")
 
         viewModelScope.launch {
-            when (val result = walletCoreRepository.importFromMnemonic(
-                mnemonic = s.mnemonicInput.trim(),
-                name = s.walletName,
-                pin = s.pin
-            )) {
-                is DomainResult.Success -> {
-                    _importState.value = _importState.value.copy(
-                        isImporting = false,
-                        isImported = true,
-                        step = ImportWalletStep.DONE
-                    )
+            try {
+                when (val result = walletCoreRepository.importFromMnemonic(
+                    mnemonic = s.mnemonicInput.trim(),
+                    name = s.walletName,
+                    pin = s.pin
+                )) {
+                    is DomainResult.Success -> {
+                        Log.d(TAG, "importWallet: success id=${result.data.id}")
+                        _importState.value = _importState.value.copy(
+                            isImporting = false,
+                            isImported = true,
+                            step = ImportWalletStep.DONE
+                        )
+                    }
+                    is DomainResult.Error -> {
+                        Log.e(TAG, "importWallet: FAILED: ${result.message}", result.cause)
+                        _importState.value = _importState.value.copy(
+                            isImporting = false,
+                            error = result.message
+                        )
+                    }
+                    else -> { /* Loading — no-op */ }
                 }
-                is DomainResult.Error -> {
-                    _importState.value = _importState.value.copy(
-                        isImporting = false,
-                        error = result.message
-                    )
-                }
-                else -> { /* Loading — no-op */ }
+            } catch (e: Exception) {
+                Log.e(TAG, "importWallet: unexpected exception", e)
+                _importState.value = _importState.value.copy(
+                    isImporting = false,
+                    error = e.message ?: "Unexpected error"
+                )
             }
         }
     }

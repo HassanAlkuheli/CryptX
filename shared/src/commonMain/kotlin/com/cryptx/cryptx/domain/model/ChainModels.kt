@@ -14,7 +14,8 @@ data class TokenBalance(
     val decimals: Int,
     val balance: String,  // Raw balance as string for precision
     val balanceFormatted: String,  // Human-readable balance
-    val usdValue: BigDecimalString? = null
+    val usdValue: BigDecimalString? = null,
+    val logoUrl: String? = null
 ) {
     val isNativeToken: Boolean get() = contractAddress == null
 }

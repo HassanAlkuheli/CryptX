@@ -8,6 +8,7 @@ object Routes {
     const val LANDING = "landing"
     const val HOME = "home"
     const val CHARTS = "charts"
+    const val MARKET = "market"
     const val SEND = "send"
     const val SEND_CHAIN = "send/{chain}"
     const val RECEIVE = "receive"
@@ -17,7 +18,12 @@ object Routes {
     const val SECURITY = "security"
     const val SETTINGS = "settings"
     const val PROFILE = "profile"
+    const val TX_HISTORY = "transaction-history"
+    const val ASSET_DETAIL = "asset-detail/{chain}/{identifier}"
+    const val WALLET_CONNECT = "wallet-connect"
+    const val QR_SCAN = "qr-scan"
 
     fun sendWithChain(chain: String) = "send/$chain"
     fun receiveWithChain(chain: String) = "receive/$chain"
+    fun assetDetail(chain: String, identifier: String) = "asset-detail/$chain/$identifier"
 }

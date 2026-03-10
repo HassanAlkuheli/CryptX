@@ -2,6 +2,7 @@ package com.cryptx.cryptx.usecase
 
 import com.cryptx.cryptx.core.config.Chain
 import com.cryptx.cryptx.core.util.DomainResult
+import com.cryptx.cryptx.crypto.abi.Erc20Abi
 import com.cryptx.cryptx.crypto.transaction.EvmTransaction
 import com.cryptx.cryptx.crypto.transaction.EvmTransactionSigner
 import com.cryptx.cryptx.data.blockchain.BlockchainRepositoryFactory
@@ -106,6 +107,61 @@ class TransactionUseCase(
         }
     }
 
+    /**
+     * Send an ERC-20 token on an EVM chain.
+     *
+     * @param chain Target EVM chain.
+     * @param contractAddress ERC-20 token contract address.
+     * @param toAddress Recipient address.
+     * @param amount Human-readable amount (e.g., "100" USDT).
+     * @param decimals Token's decimal places (e.g., 6 for USDT, 18 for DAI).
+     * @param pin User's PIN to unlock wallet.
+     * @return Transaction hash on success.
+     */
+    suspend fun sendErc20Token(
+        chain: Chain,
+        contractAddress: String,
+        toAddress: String,
+        amount: String,
+        decimals: Int,
+        pin: String
+    ): DomainResult<String> {
+        return try {
+            val walletInfo = walletCoreRepository.getActiveWallet()
+                ?: return DomainResult.Error("No active wallet")
+
+            val unlocked = walletCoreRepository.unlockWallet(walletInfo.id, pin)
+            if (unlocked is DomainResult.Error) {
+                return DomainResult.Error(unlocked.message, unlocked.cause)
+            }
+            val wallet = (unlocked as DomainResult.Success).data
+            val account = wallet.accounts.find { it.chain == chain }
+                ?: return DomainResult.Error("No account for chain ${chain.chainName}")
+
+            val privateKey = account.privateKey
+
+            // Encode ERC-20 transfer calldata
+            val amountRaw = Erc20Abi.toRawAmount(amount, decimals)
+            val calldata = Erc20Abi.encodeTransfer(toAddress, amountRaw)
+
+            // Build, sign, and broadcast EVM transaction
+            // to = contract address, value = 0 (no ETH), data = transfer calldata
+            val txHash = buildAndSignEvmTx(
+                chain = chain,
+                fromAddress = account.address,
+                toAddress = contractAddress,
+                weiValue = 0L,
+                data = calldata,
+                privateKey = privateKey
+            )
+
+            wallet.clear()
+            DomainResult.Success(txHash)
+        } catch (e: Exception) {
+            DomainResult.Error(e.message ?: "ERC-20 transfer failed", e)
+        }
+    }
+
     // ── EVM ─────────────────────────────────────────────────────────
 
     private suspend fun sendEvmTransaction(
@@ -116,7 +172,33 @@ class TransactionUseCase(
         amount: String,
         privateKey: ByteArray
     ): String {
-        val evmClient = com.cryptx.cryptx.data.network.EvmJsonRpcClient()
+        // Convert amount to wei
+        val weiHex = EvmJsonRpcClient.ethToWeiHex(amount, chain.decimals)
+        val weiValue = EvmJsonRpcClient.hexToLong(weiHex)
+
+        return buildAndSignEvmTx(
+            chain = chain,
+            fromAddress = fromAddress,
+            toAddress = toAddress,
+            weiValue = weiValue,
+            data = ByteArray(0),
+            privateKey = privateKey
+        )
+    }
+
+    /**
+     * Shared EVM transaction builder: nonce → fee data → gas estimate → sign → broadcast.
+     * Used by both native sends (data = empty) and ERC-20 sends (data = calldata).
+     */
+    private suspend fun buildAndSignEvmTx(
+        chain: Chain,
+        fromAddress: String,
+        toAddress: String,
+        weiValue: Long,
+        data: ByteArray,
+        privateKey: ByteArray
+    ): String {
+        val evmClient = EvmJsonRpcClient()
         val rpcConfig = com.cryptx.cryptx.core.config.ApiConfig.getRpcConfig(chain)
         val chainId = rpcConfig.chainId.toLong()
 
@@ -127,17 +209,25 @@ class TransactionUseCase(
         val feeData = evmClient.getFeeData(chain)
         val baseFee = EvmJsonRpcClient.hexToLong(feeData.baseFeePerGas)
         val priorityFee = EvmJsonRpcClient.hexToLong(feeData.maxPriorityFeePerGas)
-        val maxFeePerGas = baseFee * 2 + priorityFee // 2x base + priority for safety
+        val maxFeePerGas = baseFee * 2 + priorityFee
 
-        // Convert amount to wei
-        val weiHex = EvmJsonRpcClient.ethToWeiHex(amount, chain.decimals)
-        val weiValue = EvmJsonRpcClient.hexToLong(weiHex)
+        // Convert value to hex for gas estimation
+        val valueHex = if (weiValue == 0L) "0x0" else "0x${weiValue.toString(16)}"
 
-        // Estimate gas
+        // Estimate gas (with data for ERC-20 transfers)
         val gasLimit = try {
-            evmClient.estimateGas(chain, fromAddress, toAddress, weiHex)
+            if (data.isNotEmpty()) {
+                val dataHex = "0x" + data.joinToString("") { b ->
+                    val i = b.toInt() and 0xFF
+                    val hex = "0123456789abcdef"
+                    "${hex[i shr 4]}${hex[i and 0x0F]}"
+                }
+                evmClient.estimateGasWithData(chain, fromAddress, toAddress, valueHex, dataHex)
+            } else {
+                evmClient.estimateGas(chain, fromAddress, toAddress, valueHex)
+            }
         } catch (_: Exception) {
-            21000L
+            if (data.isNotEmpty()) 65000L else 21000L // ERC-20 default vs native default
         }
 
         // Build transaction
@@ -148,7 +238,8 @@ class TransactionUseCase(
             maxFeePerGas = maxFeePerGas,
             gasLimit = gasLimit,
             to = toAddress,
-            value = weiValue
+            value = weiValue,
+            data = data
         )
 
         // Sign

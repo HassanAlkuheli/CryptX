@@ -1,6 +1,7 @@
 package com.cryptx.cryptx.data.blockchain
 
 import com.cryptx.cryptx.core.config.Chain
+import com.cryptx.cryptx.data.network.AlchemyTokenMetadata
 import com.cryptx.cryptx.data.network.EvmJsonRpcClient
 import com.cryptx.cryptx.domain.model.*
 import com.cryptx.cryptx.domain.repository.BlockchainRepository
@@ -15,6 +16,9 @@ class EvmBlockchainRepository(
     override val chain: Chain,
     private val rpcClient: EvmJsonRpcClient = EvmJsonRpcClient()
 ) : BlockchainRepository {
+
+    // Cache token metadata to avoid repeated lookups
+    private val metadataCache = mutableMapOf<String, AlchemyTokenMetadata>()
 
     override suspend fun getNativeBalance(address: String): String {
         val hexBalance = rpcClient.getBalance(chain, address)
@@ -38,6 +42,35 @@ class EvmBlockchainRepository(
                 balanceFormatted = formattedBalance
             )
         )
+
+        // ERC-20 tokens via Alchemy batch API
+        try {
+            val tokenBalancesBatch = rpcClient.getTokenBalancesBatch(chain, address)
+            for (tb in tokenBalancesBatch) {
+                try {
+                    val metadata = metadataCache.getOrPut(tb.contractAddress) {
+                        rpcClient.getTokenMetadata(chain, tb.contractAddress)
+                    }
+                    val formatted = EvmJsonRpcClient.weiHexToEthString(tb.tokenBalance, metadata.decimals)
+                    balances.add(
+                        TokenBalance(
+                            chain = chain,
+                            contractAddress = tb.contractAddress,
+                            symbol = metadata.symbol,
+                            name = metadata.name,
+                            decimals = metadata.decimals,
+                            balance = tb.tokenBalance,
+                            balanceFormatted = formatted,
+                            logoUrl = metadata.logo
+                        )
+                    )
+                } catch (_: Exception) {
+                    // Skip tokens whose metadata can't be resolved
+                }
+            }
+        } catch (_: Exception) {
+            // Graceful degradation: if Alchemy batch fails, return native-only
+        }
 
         return balances
     }

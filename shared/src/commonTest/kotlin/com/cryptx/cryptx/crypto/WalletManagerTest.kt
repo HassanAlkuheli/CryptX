@@ -45,17 +45,17 @@ class WalletManagerTest {
         val result = manager.createWallet("Test Wallet", "123456")
 
         assertIs<DomainResult.Success<*>>(result)
-        val wallet = (result as DomainResult.Success).data
-        assertTrue(wallet.id.isNotBlank(), "Wallet ID should not be blank")
-        assertEquals("Test Wallet", wallet.name)
-        assertTrue(wallet.accounts.isNotEmpty(), "Should have at least one account")
+        val creation = (result as DomainResult.Success).data
+        assertTrue(creation.walletInfo.id.isNotBlank(), "Wallet ID should not be blank")
+        assertEquals("Test Wallet", creation.walletInfo.name)
+        assertTrue(creation.walletInfo.accounts.isNotEmpty(), "Should have at least one account")
     }
 
     @Test
     fun createWalletDerivesBtcAndEthAccounts() = runTest {
         val (manager, _) = createManager()
         val result = manager.createWallet("Multi", "pin123") as DomainResult.Success
-        val wallet = result.data
+        val wallet = result.data.walletInfo
         val chains = wallet.accounts.map { it.chain }
 
         assertTrue(Chain.ETHEREUM in chains, "Should derive ETH account")
@@ -74,7 +74,7 @@ class WalletManagerTest {
     fun createWalletProducesValidAddresses() = runTest {
         val (manager, _) = createManager()
         val result = manager.createWallet("Addr", "pin") as DomainResult.Success
-        val wallet = result.data
+        val wallet = result.data.walletInfo
 
         wallet.accounts.forEach { acct ->
             when (acct.chain) {
@@ -97,7 +97,7 @@ class WalletManagerTest {
     fun importFromMnemonicRestoresCorrectAddresses() = runTest {
         val (mgr1, _) = createManager()
         val created = mgr1.createWallet("Original", "pin1") as DomainResult.Success
-        val originalWallet = created.data
+        val originalWallet = created.data.walletInfo
 
         // Export mnemonic from first manager
         val mnemonic = (mgr1.exportMnemonic(originalWallet.id, "pin1") as DomainResult.Success).data
@@ -121,13 +121,17 @@ class WalletManagerTest {
     }
 
     @Test
-    fun importDuplicateMnemonicFails() = runTest {
+    fun importDuplicateMnemonicActivatesExistingWallet() = runTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("W1", "pin") as DomainResult.Success
-        val mnemonic = (manager.exportMnemonic(created.data.id, "pin") as DomainResult.Success).data
+        val mnemonic = (manager.exportMnemonic(created.data.walletInfo.id, "pin") as DomainResult.Success).data
 
         val dup = manager.importFromMnemonic(mnemonic, "W2", "pin2")
-        assertIs<DomainResult.Error>(dup, "Importing duplicate mnemonic should fail")
+        assertIs<DomainResult.Success<*>>(dup, "Importing duplicate mnemonic should activate existing wallet")
+        // The active wallet should now be the existing one
+        val active = manager.getActiveWallet()
+        assertNotNull(active)
+        assertEquals(created.data.walletInfo.id, active.id)
     }
 
     // ── Export Mnemonic ─────────────────────────────────────────────
@@ -137,7 +141,7 @@ class WalletManagerTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("Export", "correctpin") as DomainResult.Success
 
-        val export = manager.exportMnemonic(created.data.id, "correctpin")
+        val export = manager.exportMnemonic(created.data.walletInfo.id, "correctpin")
         assertIs<DomainResult.Success<String>>(export)
         val words = (export as DomainResult.Success).data.split(" ")
         assertEquals(12, words.size, "Exported mnemonic should have 12 words")
@@ -148,7 +152,7 @@ class WalletManagerTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("Export", "goodpin") as DomainResult.Success
 
-        val export = manager.exportMnemonic(created.data.id, "wrongpin")
+        val export = manager.exportMnemonic(created.data.walletInfo.id, "wrongpin")
         assertIs<DomainResult.Error>(export, "Wrong PIN should fail to export")
     }
 
@@ -158,7 +162,7 @@ class WalletManagerTest {
     fun unlockWalletReturnsUnlockedAccounts() = runTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("Unlock", "pin") as DomainResult.Success
-        val walletId = created.data.id
+        val walletId = created.data.walletInfo.id
 
         val unlocked = manager.unlockWallet(walletId, "pin")
         assertIs<DomainResult.Success<*>>(unlocked)
@@ -176,7 +180,7 @@ class WalletManagerTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("Unlock", "pin") as DomainResult.Success
 
-        val result = manager.unlockWallet(created.data.id, "wrong")
+        val result = manager.unlockWallet(created.data.walletInfo.id, "wrong")
         assertIs<DomainResult.Error>(result, "Wrong PIN should fail to unlock")
     }
 
@@ -186,7 +190,7 @@ class WalletManagerTest {
     fun deleteWalletRemovesAllData() = runTest {
         val (manager, storage) = createManager()
         val created = manager.createWallet("Del", "pin") as DomainResult.Success
-        val walletId = created.data.id
+        val walletId = created.data.walletInfo.id
 
         // Wallet exists
         assertTrue(manager.getAllWallets().any { it.id == walletId })
@@ -209,7 +213,7 @@ class WalletManagerTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("Pin", "mypin") as DomainResult.Success
 
-        assertTrue(manager.verifyPin(created.data.id, "mypin"))
+        assertTrue(manager.verifyPin(created.data.walletInfo.id, "mypin"))
     }
 
     @Test
@@ -217,7 +221,7 @@ class WalletManagerTest {
         val (manager, _) = createManager()
         val created = manager.createWallet("Pin", "mypin") as DomainResult.Success
 
-        val result = manager.verifyPin(created.data.id, "wrongpin")
+        val result = manager.verifyPin(created.data.walletInfo.id, "wrongpin")
         assertEquals(false, result, "Wrong PIN should not verify")
     }
 
@@ -229,7 +233,7 @@ class WalletManagerTest {
         val created = manager.createWallet("Sec", "pin") as DomainResult.Success
 
         // Unlock to get the private keys
-        val unlocked = (manager.unlockWallet(created.data.id, "pin") as DomainResult.Success).data
+        val unlocked = (manager.unlockWallet(created.data.walletInfo.id, "pin") as DomainResult.Success).data
         val privateKeys = unlocked.accounts.map { acct ->
             acct.privateKey.joinToString("") { "%02x".format(it) }
         }

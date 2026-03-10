@@ -119,8 +119,8 @@ class CoinGeckoClient(
 
             result
         } catch (e: Exception) {
-            // Return empty on failure — callers should handle gracefully
-            emptyMap()
+            // Propagate the error so callers can show meaningful feedback
+            throw e
         }
     }
 

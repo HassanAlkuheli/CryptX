@@ -18,16 +18,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cryptx.cryptx.di.viewmodel.SecurityViewModel
 import com.cryptx.cryptx.ui.components.ScreenHeader
 import com.cryptx.cryptx.ui.theme.*
 
 @Composable
 fun SecurityScreen(
+    viewModel: SecurityViewModel,
     onBackClick: () -> Unit
 ) {
-    var biometricEnabled by remember { mutableStateOf(false) }
-    var autoLockMinutes by remember { mutableStateOf(5) }
-    var hideBalances by remember { mutableStateOf(false) }
+    val security by viewModel.state.collectAsState()
 
     Column(
         modifier = Modifier
@@ -50,8 +50,8 @@ fun SecurityScreen(
                 icon = Icons.Filled.Fingerprint,
                 title = "Biometric Authentication",
                 description = "Use fingerprint or face to unlock",
-                checked = biometricEnabled,
-                onCheckedChange = { biometricEnabled = it },
+                checked = security.biometric,
+                onCheckedChange = { viewModel.setBiometric(it) },
                 testTag = "biometric_toggle"
             )
 
@@ -61,14 +61,15 @@ fun SecurityScreen(
             SecurityItem(
                 icon = Icons.Filled.Lock,
                 title = "Auto-Lock Timer",
-                description = "$autoLockMinutes minutes",
+                description = "${security.autoLockMinutes} minutes",
                 onClick = {
-                    autoLockMinutes = when (autoLockMinutes) {
+                    val next = when (security.autoLockMinutes) {
                         1 -> 5
                         5 -> 10
                         10 -> 30
                         else -> 1
                     }
+                    viewModel.setAutoLockMinutes(next)
                 },
                 testTag = "auto_lock_item"
             )
@@ -80,8 +81,8 @@ fun SecurityScreen(
                 icon = Icons.Filled.Visibility,
                 title = "Hide Balances",
                 description = "Hide balance amounts on dashboard",
-                checked = hideBalances,
-                onCheckedChange = { hideBalances = it },
+                checked = security.hideBalances,
+                onCheckedChange = { viewModel.setHideBalances(it) },
                 testTag = "hide_balances_toggle"
             )
 

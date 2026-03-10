@@ -15,17 +15,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cryptx.cryptx.di.viewmodel.SettingsViewModel
 import com.cryptx.cryptx.ui.components.ScreenHeader
 import com.cryptx.cryptx.ui.theme.*
 
 @Composable
 fun SettingsScreen(
+    viewModel: SettingsViewModel,
     onBackClick: () -> Unit,
     onSecurityClick: () -> Unit = {}
 ) {
-    var isDarkMode by remember { mutableStateOf(true) }
-    var notificationsEnabled by remember { mutableStateOf(true) }
-    var selectedCurrency by remember { mutableStateOf("USD") }
+    val settings by viewModel.state.collectAsState()
 
     Column(
         modifier = Modifier
@@ -55,13 +55,14 @@ fun SettingsScreen(
             SettingsItem(
                 icon = Icons.Filled.AttachMoney,
                 title = "Display Currency",
-                value = selectedCurrency,
+                value = settings.currency,
                 onClick = {
-                    selectedCurrency = when (selectedCurrency) {
+                    val next = when (settings.currency) {
                         "USD" -> "EUR"
                         "EUR" -> "GBP"
                         else -> "USD"
                     }
+                    viewModel.setCurrency(next)
                 },
                 testTag = "currency_setting"
             )
@@ -69,16 +70,16 @@ fun SettingsScreen(
             SettingsToggleItem(
                 icon = Icons.Filled.DarkMode,
                 title = "Dark Mode",
-                checked = isDarkMode,
-                onCheckedChange = { isDarkMode = it },
+                checked = settings.darkMode,
+                onCheckedChange = { viewModel.setDarkMode(it) },
                 testTag = "dark_mode_toggle"
             )
 
             SettingsToggleItem(
                 icon = Icons.Filled.Notifications,
                 title = "Notifications",
-                checked = notificationsEnabled,
-                onCheckedChange = { notificationsEnabled = it },
+                checked = settings.notifications,
+                onCheckedChange = { viewModel.setNotifications(it) },
                 testTag = "notifications_toggle"
             )
 

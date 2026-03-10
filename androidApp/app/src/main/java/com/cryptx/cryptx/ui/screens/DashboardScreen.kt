@@ -1,6 +1,5 @@
 package com.cryptx.cryptx.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,24 +23,23 @@ fun DashboardScreen(
     onProfileClick: () -> Unit,
     onSendClick: () -> Unit,
     onReceiveClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = onProfileClick
+    onConnectClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = onProfileClick,
+    onAssetClick: (chain: String, symbol: String) -> Unit = { _, _ -> }
 ) {
-    val walletState by viewModel.state.collectAsState()
-    
+    val portfolioState by viewModel.state.collectAsState()
+
     // Auto-load wallet data
     LaunchedEffect(Unit) { viewModel.loadWallet() }
 
-    // Sort state: true = highest first, false = lowest first
+    // Hide-balance toggle
+    var hideBalance by remember { mutableStateOf(false) }
+
+    // Sort state
     var sortHighestFirst by remember { mutableStateOf(true) }
 
-    Box(
-        modifier = Modifier.fillMaxSize()
-            // Background is handled by parent PatternBackground
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Main content
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -51,112 +49,145 @@ fun DashboardScreen(
                 // Header
                 item {
                     DashboardHeader(
-                        userName = "Alex",
-                        onSettingsClick = onProfileClick
+                        walletName = portfolioState.walletName,
+                        onSettingsClick = onSettingsClick
                     )
                 }
 
-                // Calculate total balance from holdings
-                val totalBalance = walletState.holdings.sumOf { it.eqToUsdt.toDoubleOrNull() ?: 0.0 }
-
-                // Balance Card with transaction button
+                // Balance Card
                 item {
                     BalanceCard(
-                        balance = if (totalBalance > 0.0) totalBalance else 87430.12,
-                        percentageChange = 10.2,
-                        onTransactionClick = onSendClick,
+                        balance = portfolioState.totalBalance,
+                        percentageChange = portfolioState.totalChange24h,
+                        hideBalance = hideBalance,
+                        onToggleHide = { hideBalance = !hideBalance },
+                        onSendClick = onSendClick,
+                        onReceiveClick = onReceiveClick,
+                        onConnectClick = onConnectClick,
                         modifier = Modifier.padding(horizontal = 20.dp)
                     )
                 }
 
-                // Spacing after balance card
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
+                item { Spacer(modifier = Modifier.height(24.dp)) }
 
-                // Holdings Header with Sort Button
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Holdings",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OnBackground
-                        )
-
-                        // Sort toggle button
-                        TextButton(
-                            onClick = { sortHighestFirst = !sortHighestFirst }
+                // Loading / Error states
+                if (portfolioState.isLoading) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = if (sortHighestFirst) 
-                                    Icons.Filled.KeyboardArrowDown 
-                                else 
-                                    Icons.Filled.KeyboardArrowUp,
-                                contentDescription = if (sortHighestFirst) "Highest first" else "Lowest first",
-                                tint = Primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (sortHighestFirst) "Highest" else "Lowest",
+                            CircularProgressIndicator(
                                 color = Primary,
-                                fontSize = 12.sp
+                                modifier = Modifier.size(32.dp),
+                                strokeWidth = 3.dp
                             )
                         }
                     }
                 }
 
-                // Holdings List from shared WalletState
-                val assets = if (walletState.holdings.isNotEmpty()) {
-                    walletState.holdings.map { holding ->
-                        AssetItemData(
-                            symbol = holding.symbol,
-                            name = holding.name,
-                            quantity = holding.amount.toDoubleOrNull() ?: 0.0,
-                            value = holding.eqToUsdt.toDoubleOrNull() ?: 0.0,
-                            change = when (holding.symbol) {
-                                "ETH" -> 8.2
-                                "BTC" -> -2.1
-                                "LTC" -> 5.3
-                                "XRP" -> -1.5
-                                else -> 0.0
-                            }
+                portfolioState.error?.let { error ->
+                    item {
+                        Text(
+                            text = error,
+                            color = Error,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(horizontal = 20.dp)
                         )
                     }
-                } else {
-                    listOf(
-                        AssetItemData("ETH", "Ethereum", 50.0, 503.12, 8.2),
-                        AssetItemData("BTC", "Bitcoin", 2.05, 26927.0, -2.1),
-                        AssetItemData("LTC", "Litecoin", 2.05, 6927.0, 5.3),
-                        AssetItemData("XRP", "Ripple", 2.05, 4637.0, -1.5)
+                }
+
+                // Holdings header with sort
+                if (portfolioState.assets.isNotEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .padding(bottom = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Holdings",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OnBackground
+                            )
+
+                            TextButton(onClick = { sortHighestFirst = !sortHighestFirst }) {
+                                Icon(
+                                    imageVector = if (sortHighestFirst) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
+                                    contentDescription = null,
+                                    tint = Primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = if (sortHighestFirst) "Highest" else "Lowest",
+                                    color = Primary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Asset list from real PortfolioState
+                val assets = portfolioState.assets.map { asset ->
+                    AssetItemData(
+                        symbol = asset.symbol,
+                        name = asset.name,
+                        quantity = asset.balanceFormatted.toDoubleOrNull() ?: 0.0,
+                        value = asset.usdValue,
+                        change = asset.change24h,
+                        pricePerUnit = asset.usdPrice
                     )
                 }
-                
-                // Sort assets based on current sort state
+
                 val sortedAssets = if (sortHighestFirst) {
                     assets.sortedByDescending { it.value }
                 } else {
                     assets.sortedBy { it.value }
                 }
 
+                // Pair sorted assets with original portfolio data for navigation
+                val portfolioAssets = portfolioState.assets
                 items(sortedAssets) { asset ->
+                    // Find matching portfolio asset for chain/contractAddress
+                    val pa = portfolioAssets.find {
+                        it.symbol == asset.symbol && it.name == asset.name
+                    }
+                    val chain = pa?.chain?.name ?: ""
+                    val identifier = pa?.contractAddress ?: pa?.symbol ?: asset.symbol
                     AssetItem(
                         asset = asset,
+                        onClick = { onAssetClick(chain, identifier) },
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                     )
                 }
 
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                // Empty state
+                if (!portfolioState.isLoading && portfolioState.assets.isEmpty() && portfolioState.error == null) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(48.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (portfolioState.hasWallet) "No assets found" else "Create a wallet to get started",
+                                color = TextMuted,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
                 }
+
+                item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
     }

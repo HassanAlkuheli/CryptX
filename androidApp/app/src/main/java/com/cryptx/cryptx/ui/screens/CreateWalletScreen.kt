@@ -69,7 +69,7 @@ fun CreateWalletScreen(
         ) {
             when (state.step) {
                 CreateWalletStep.NAME -> NameStep(state.walletName, state.error, viewModel)
-                CreateWalletStep.PIN -> PinStep(state.pin, state.confirmPin, state.error, viewModel)
+                CreateWalletStep.PIN -> PinStep(state.pin, state.confirmPin, state.error, state.isCreating, viewModel)
                 CreateWalletStep.MNEMONIC -> MnemonicStep(state.mnemonic, state.isCreating, viewModel)
                 CreateWalletStep.CONFIRM -> ConfirmStep(viewModel)
                 CreateWalletStep.DONE -> { /* auto-navigating */ }
@@ -130,6 +130,7 @@ private fun PinStep(
     pin: String,
     confirmPin: String,
     error: String?,
+    isCreating: Boolean,
     viewModel: WalletSetupViewModel
 ) {
     Spacer(modifier = Modifier.height(24.dp))
@@ -189,9 +190,9 @@ private fun PinStep(
     Spacer(modifier = Modifier.height(16.dp))
 
     PrimaryButton(
-        text = "Create Wallet",
+        text = if (isCreating) "Create Wallet ..." else "Create Wallet",
         onClick = { viewModel.proceedCreateStep() },
-        enabled = pin.length >= 4 && confirmPin.isNotEmpty(),
+        enabled = pin.length >= 4 && confirmPin.isNotEmpty() && !isCreating,
         modifier = Modifier.testTag("create_button")
     )
 }

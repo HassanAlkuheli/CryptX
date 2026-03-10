@@ -50,7 +50,11 @@ fun AppNavGraph(
                 onProfileClick = { navController.navigate(Routes.PROFILE) },
                 onSendClick = { navController.navigate(Routes.SEND) },
                 onReceiveClick = { navController.navigate(Routes.RECEIVE) },
-                onSettingsClick = { navController.navigate(Routes.SETTINGS) }
+                onConnectClick = { navController.navigate(Routes.WALLET_CONNECT) },
+                onSettingsClick = { navController.navigate(Routes.SETTINGS) },
+                onAssetClick = { chain, identifier ->
+                    navController.navigate(Routes.assetDetail(chain, identifier))
+                }
             )
         }
 
@@ -134,14 +138,18 @@ fun AppNavGraph(
 
         // ── Security ───────────────────────────────────────────────────
         composable(Routes.SECURITY) {
+            val viewModel: SecurityViewModel = hiltViewModel()
             SecurityScreen(
+                viewModel = viewModel,
                 onBackClick = { navController.popBackStack() }
             )
         }
 
         // ── Settings ───────────────────────────────────────────────────
         composable(Routes.SETTINGS) {
+            val viewModel: SettingsViewModel = hiltViewModel()
             SettingsScreen(
+                viewModel = viewModel,
                 onBackClick = { navController.popBackStack() },
                 onSecurityClick = { navController.navigate(Routes.SECURITY) }
             )
@@ -152,19 +160,70 @@ fun AppNavGraph(
             val viewModel: ProfileViewModel = hiltViewModel()
             ProfileScreen(
                 viewModel = viewModel,
+                onBackClick = { navController.popBackStack() },
+                onSignOut = {
+                    navController.navigate(Routes.LANDING) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // ── Charts / Market ────────────────────────────────────────────
+        composable(Routes.CHARTS) {
+            val viewModel: MarketViewModel = hiltViewModel()
+            MarketScreen(viewModel = viewModel)
+        }
+
+        // ── Transaction History ────────────────────────────────────────
+        composable(Routes.TX_HISTORY) {
+            val viewModel: TxHistoryViewModel = hiltViewModel()
+            TxHistoryScreen(
+                viewModel = viewModel,
                 onBackClick = { navController.popBackStack() }
             )
         }
 
-        // ── Charts ─────────────────────────────────────────────────────
-        composable(Routes.CHARTS) {
-            val viewModel: WalletViewModel = hiltViewModel()
-            DashboardScreen(
+        // ── Asset Detail ───────────────────────────────────────────────
+        composable(
+            route = Routes.ASSET_DETAIL,
+            arguments = listOf(
+                navArgument("chain") { type = NavType.StringType },
+                navArgument("identifier") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val chain = backStackEntry.arguments?.getString("chain") ?: ""
+            val identifier = backStackEntry.arguments?.getString("identifier") ?: ""
+            val walletViewModel: WalletViewModel = hiltViewModel()
+            AssetDetailScreen(
+                chainName = chain,
+                identifier = identifier,
+                walletViewModel = walletViewModel,
+                onBackClick = { navController.popBackStack() },
+                onSendClick = { navController.navigate(Routes.sendWithChain(chain)) },
+                onReceiveClick = { navController.navigate(Routes.receiveWithChain(chain)) }
+            )
+        }
+
+        // ── WalletConnect ──────────────────────────────────────────────
+        composable(Routes.WALLET_CONNECT) {
+            val viewModel: WalletConnectViewModel = hiltViewModel()
+            WalletConnectScreen(
                 viewModel = viewModel,
-                onProfileClick = { navController.navigate(Routes.PROFILE) },
-                onSendClick = { navController.navigate(Routes.SEND) },
-                onReceiveClick = { navController.navigate(Routes.RECEIVE) },
-                onSettingsClick = { navController.navigate(Routes.SETTINGS) }
+                onBackClick = { navController.popBackStack() },
+                onScanClick = { navController.navigate(Routes.QR_SCAN) }
+            )
+        }
+
+        // ── QR Scanner ─────────────────────────────────────────────────
+        composable(Routes.QR_SCAN) {
+            val wcViewModel: WalletConnectViewModel = hiltViewModel()
+            QRScannerScreen(
+                onBackClick = { navController.popBackStack() },
+                onScanned = { uri ->
+                    wcViewModel.onQrScanned(uri)
+                    navController.popBackStack()
+                }
             )
         }
     }

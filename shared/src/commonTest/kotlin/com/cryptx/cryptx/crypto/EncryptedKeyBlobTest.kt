@@ -39,7 +39,7 @@ class EncryptedKeyBlobTest {
         assertIs<DomainResult.Success<*>>(result)
 
         // Export the mnemonic to get the plaintext words
-        val walletId = (result as DomainResult.Success).data.id
+        val walletId = (result as DomainResult.Success).data.walletInfo.id
         val exportResult = manager.exportMnemonic(walletId, "123456")
         assertIs<DomainResult.Success<*>>(exportResult)
         val mnemonic = (exportResult as DomainResult.Success).data
@@ -98,7 +98,7 @@ class EncryptedKeyBlobTest {
 
         val createResult = manager.createWallet("Wrong PIN", "correctpin")
         assertIs<DomainResult.Success<*>>(createResult)
-        val walletId = (createResult as DomainResult.Success).data.id
+        val walletId = (createResult as DomainResult.Success).data.walletInfo.id
 
         val decryptResult = manager.exportMnemonic(walletId, "wrongpin")
         assertIs<DomainResult.Error>(decryptResult)
@@ -113,7 +113,7 @@ class EncryptedKeyBlobTest {
 
         val createResult = manager.createWallet("Delete Me", "pin123")
         assertIs<DomainResult.Success<*>>(createResult)
-        val walletId = (createResult as DomainResult.Success).data.id
+        val walletId = (createResult as DomainResult.Success).data.walletInfo.id
 
         // Verify encrypted data exists
         val mnemonicKey = "enc_mnemonic_$walletId"
@@ -137,7 +137,7 @@ class EncryptedKeyBlobTest {
         val manager = WalletManager(storage)
 
         val createResult = manager.createWallet("Leak Check", "mypin") as DomainResult.Success
-        val walletId = createResult.data.id
+        val walletId = createResult.data.walletInfo.id
 
         // Unlock the wallet (which decrypts in-memory)
         val unlockResult = manager.unlockWallet(walletId, "mypin")

@@ -205,6 +205,72 @@ class EvmJsonRpcClient(
         }
     }
 
+    // ── Alchemy Enhanced APIs ───────────────────────────────────────
+
+    /**
+     * Alchemy-specific: fetch ALL non-zero ERC-20 token balances in a single RPC call.
+     * Uses alchemy_getTokenBalances with "erc20" filter.
+     */
+    suspend fun getTokenBalancesBatch(chain: Chain, walletAddress: String): List<AlchemyTokenBalance> {
+        val params = buildJsonArray {
+            add(walletAddress)
+            add("erc20")
+        }
+        val result = call(chain, "alchemy_getTokenBalances", params)
+        val tokenBalances = result.jsonObject["tokenBalances"]?.jsonArray ?: return emptyList()
+
+        return tokenBalances.mapNotNull { element ->
+            val obj = element.jsonObject
+            val contractAddress = obj["contractAddress"]?.jsonPrimitive?.content ?: return@mapNotNull null
+            val tokenBalance = obj["tokenBalance"]?.jsonPrimitive?.content ?: return@mapNotNull null
+            // Skip zero balances
+            if (tokenBalance == "0x" || tokenBalance == "0x0" ||
+                tokenBalance.removePrefix("0x").all { it == '0' }) return@mapNotNull null
+            AlchemyTokenBalance(contractAddress = contractAddress, tokenBalance = tokenBalance)
+        }
+    }
+
+    /**
+     * Alchemy-specific: fetch metadata (name, symbol, decimals, logo) for a token contract.
+     * Uses alchemy_getTokenMetadata.
+     */
+    suspend fun getTokenMetadata(chain: Chain, contractAddress: String): AlchemyTokenMetadata {
+        val params = buildJsonArray { add(contractAddress) }
+        val result = call(chain, "alchemy_getTokenMetadata", params)
+        val obj = result.jsonObject
+        return AlchemyTokenMetadata(
+            name = obj["name"]?.jsonPrimitive?.contentOrNull ?: "Unknown",
+            symbol = obj["symbol"]?.jsonPrimitive?.contentOrNull ?: "???",
+            decimals = obj["decimals"]?.jsonPrimitive?.intOrNull ?: 18,
+            logo = obj["logo"]?.jsonPrimitive?.contentOrNull
+        )
+    }
+
+    // ── Gas estimation with data ────────────────────────────────────
+
+    /**
+     * Estimate gas for a transaction that includes calldata (e.g. ERC-20 transfer).
+     * ERC-20 transfers typically require ~65,000 gas vs 21,000 for native.
+     */
+    suspend fun estimateGasWithData(
+        chain: Chain,
+        from: String,
+        to: String,
+        value: String,
+        data: String
+    ): Long {
+        val params = buildJsonArray {
+            addJsonObject {
+                put("from", from)
+                put("to", to)
+                put("value", value)
+                put("data", data)
+            }
+        }
+        val result = call(chain, "eth_estimateGas", params)
+        return hexToLong(result.jsonPrimitive.content)
+    }
+
     // ── Helpers ─────────────────────────────────────────────────────
 
     companion object {
@@ -256,6 +322,18 @@ class EvmJsonRpcClient(
 data class EvmFeeData(
     val baseFeePerGas: String,
     val maxPriorityFeePerGas: String
+)
+
+data class AlchemyTokenBalance(
+    val contractAddress: String,
+    val tokenBalance: String  // hex-encoded uint256
+)
+
+data class AlchemyTokenMetadata(
+    val name: String,
+    val symbol: String,
+    val decimals: Int,
+    val logo: String?
 )
 
 class RpcException(message: String) : Exception(message)

@@ -38,6 +38,31 @@ android {
         compose = true
     }
 
+    packaging {
+        jniLibs {
+            pickFirsts += setOf(
+                "lib/arm64-v8a/libsqlcipher.so",
+                "lib/armeabi-v7a/libsqlcipher.so",
+                "lib/x86/libsqlcipher.so",
+                "lib/x86_64/libsqlcipher.so"
+            )
+        }
+        resources {
+            excludes += setOf(
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE.txt",
+                "META-INF/INDEX.LIST",
+                "META-INF/*.kotlin_module",
+                "META-INF/versions/**",
+                "META-INF/{AL2.0,LGPL2.1}",
+            )
+            pickFirsts += setOf(
+                "META-INF/NOTICE.md",
+                "META-INF/LICENSE.md",
+            )
+        }
+    }
+
     kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_1_8)
@@ -68,11 +93,24 @@ dependencies {
     kapt("com.google.dagger:hilt-compiler:2.52")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
+    // DataStore for user preferences
+    implementation("androidx.datastore:datastore-preferences:1.0.0")
+
     // Biometric
     implementation("androidx.biometric:biometric:1.1.0")
 
     // QR Code (ZXing)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // WalletConnect v2
+    implementation(platform("com.walletconnect:android-bom:1.31.2"))
+    implementation("com.walletconnect:android-core") {
+        exclude(group = "net.zetetic", module = "android-database-sqlcipher")
+    }
+    implementation("com.walletconnect:web3wallet") {
+        exclude(group = "com.walletconnect.web3j")
+        exclude(group = "net.zetetic", module = "android-database-sqlcipher")
+    }
 
     // Image loading
     implementation("io.coil-kt:coil-compose:2.6.0")

@@ -1,14 +1,19 @@
 package com.cryptx.cryptx.di
 
+import android.app.Application
 import android.content.Context
+import com.cryptx.cryptx.data.UserPreferencesRepository
+import com.cryptx.cryptx.data.blockchain.BlockchainRepositoryFactory
+import com.cryptx.cryptx.data.blockchain.PortfolioRepository
+import com.cryptx.cryptx.data.blockchain.TransactionHistoryRepository
 import com.cryptx.cryptx.data.wallet.WalletManager
+import com.cryptx.cryptx.domain.repository.PriceRepository
 import com.cryptx.cryptx.domain.repository.WalletCoreRepository
-import com.cryptx.cryptx.platform.BiometricAuth
-import com.cryptx.cryptx.platform.BiometricAuthAndroid
+import com.cryptx.cryptx.domain.walletconnect.WCSessionManager
 import com.cryptx.cryptx.platform.SecureStorage
 import com.cryptx.cryptx.platform.SecureStorageAndroid
-import com.cryptx.cryptx.repository.*
 import com.cryptx.cryptx.usecase.*
+import com.cryptx.cryptx.walletconnect.WCSessionManagerAndroid
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,12 +22,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Hilt module providing all shared-module dependencies for the Android app.
- *
- * Provides:
- * - Platform abstractions (SecureStorage, BiometricAuth)
- * - Repository implementations
- * - Use cases
+ * Hilt module providing all dependencies for the Android app.
+ * Wired to REAL blockchain infrastructure — no fake data.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -46,66 +47,36 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideWalletRepository(): WalletRepository {
-        return WalletRepositoryImpl()
+    fun providePriceRepository(): PriceRepository {
+        return BlockchainRepositoryFactory.getPriceRepository()
     }
 
     @Provides
     @Singleton
-    fun provideNetworkRepository(): NetworkRepository {
-        return NetworkRepositoryImpl()
+    fun providePortfolioRepository(
+        walletCoreRepository: WalletCoreRepository,
+        priceRepository: PriceRepository
+    ): PortfolioRepository {
+        return PortfolioRepository(walletCoreRepository, priceRepository)
     }
 
     @Provides
     @Singleton
-    fun provideProfileRepository(): ProfileRepository {
-        return ProfileRepositoryImpl()
+    fun provideTransactionHistoryRepository(
+        walletCoreRepository: WalletCoreRepository
+    ): TransactionHistoryRepository {
+        return TransactionHistoryRepository(walletCoreRepository)
     }
 
     @Provides
     @Singleton
-    fun provideSymbolPriceRepository(): SymbolPriceRepository {
-        return SymbolPriceRepositoryImpl()
-    }
-
-    @Provides
-    @Singleton
-    fun provideTransactionRepository(): TransactionRepository {
-        return TransactionRepositoryImpl()
+    fun provideUserPreferencesRepository(
+        @ApplicationContext context: Context
+    ): UserPreferencesRepository {
+        return UserPreferencesRepository(context)
     }
 
     // ── Use Cases ──────────────────────────────────────────────────────
-
-    @Provides
-    @Singleton
-    fun provideGetWalletUseCase(walletRepository: WalletRepository): GetWalletUseCase {
-        return GetWalletUseCase(walletRepository)
-    }
-
-    @Provides
-    @Singleton
-    fun provideSendTransactionUseCase(
-        walletRepository: WalletRepository,
-        networkRepository: NetworkRepository,
-        validateAddressUseCase: ValidateAddressUseCase
-    ): SendTransactionUseCase {
-        return SendTransactionUseCase(walletRepository, networkRepository, validateAddressUseCase)
-    }
-
-    @Provides
-    @Singleton
-    fun provideGetProfileUseCase(profileRepository: ProfileRepository): GetProfileUseCase {
-        return GetProfileUseCase(profileRepository)
-    }
-
-    @Provides
-    @Singleton
-    fun provideGetHoldingUseCase(
-        walletRepository: WalletRepository,
-        priceRepository: SymbolPriceRepository
-    ): GetHoldingUseCase {
-        return GetHoldingUseCase(walletRepository, priceRepository)
-    }
 
     @Provides
     @Singleton
@@ -129,5 +100,16 @@ object AppModule {
     @Singleton
     fun provideEstimateFeeUseCase(): EstimateFeeUseCase {
         return EstimateFeeUseCase()
+    }
+
+    // ── WalletConnect ──────────────────────────────────────────────────
+
+    @Provides
+    @Singleton
+    fun provideWCSessionManager(@ApplicationContext context: Context): WCSessionManager {
+        return WCSessionManagerAndroid(
+            application = context as Application,
+            projectId = "YOUR_WALLETCONNECT_PROJECT_ID",  // Replace with real project ID from cloud.walletconnect.com
+        )
     }
 }

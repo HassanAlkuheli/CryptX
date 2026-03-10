@@ -4,6 +4,7 @@ import com.cryptx.cryptx.core.config.Chain
 import com.cryptx.cryptx.core.util.DomainResult
 import com.cryptx.cryptx.domain.model.AccountInfo
 import com.cryptx.cryptx.domain.model.UnlockedWallet
+import com.cryptx.cryptx.domain.model.WalletCreationResult
 import com.cryptx.cryptx.domain.model.WalletInfo
 
 /**
@@ -14,8 +15,11 @@ interface WalletCoreRepository {
     /**
      * Create a new wallet with a randomly generated mnemonic.
      * The private keys are encrypted with the given PIN before storage.
+     * Returns [WalletCreationResult] which carries both the wallet info and
+     * the plaintext mnemonic for immediate backup display (avoids a costly
+     * decrypt round-trip).
      */
-    suspend fun createWallet(name: String, pin: String, wordCount: Int = 12): DomainResult<WalletInfo>
+    suspend fun createWallet(name: String, pin: String, wordCount: Int = 12): DomainResult<WalletCreationResult>
 
     /**
      * Import a wallet from a BIP-39 mnemonic phrase.
@@ -71,6 +75,13 @@ interface WalletCoreRepository {
      * Get all accounts for a wallet.
      */
     suspend fun getAccounts(walletId: String): List<AccountInfo>
+
+    /**
+     * Upgrade a wallet to include all current default chains.
+     * Requires PIN to decrypt the mnemonic and derive new chain accounts.
+     * Returns the updated wallet info, or null if upgrade is not needed or fails.
+     */
+    suspend fun upgradeWalletChains(walletId: String, pin: String): DomainResult<WalletInfo>
 
     /**
      * Verify that a PIN is correct for a given wallet.

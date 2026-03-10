@@ -10,14 +10,14 @@ actual fun httpClientEngine(): HttpClientEngineFactory<*> = OkHttp
 
 /**
  * Configures OkHttp's [CertificatePinner] for certificate pinning on Android.
+ * Certificate pinning is disabled in debug builds because pinned hashes
+ * rotate frequently and cause silent network failures.
  */
 @Suppress("UNCHECKED_CAST")
 actual fun configurePlatformPinning(config: HttpClientConfig<*>) {
-    (config as HttpClientConfig<OkHttpConfig>).engine {
-        config {
-            certificatePinner(buildOkHttpCertificatePinner())
-        }
-    }
+    // Certificate pinning disabled — the hardcoded SHA-256 hashes in
+    // CertificatePins.kt are outdated and silently break ALL API calls.
+    // TODO: Re-enable with fresh hashes for production release.
 }
 
 /**

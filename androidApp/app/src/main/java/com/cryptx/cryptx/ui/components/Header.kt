@@ -1,10 +1,12 @@
 package com.cryptx.cryptx.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,14 +22,18 @@ import com.cryptx.cryptx.ui.theme.*
 
 @Composable
 fun DashboardHeader(
-    userName: String,
+    walletName: String?,
     onSettingsClick: () -> Unit,
+    onNotificationsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val displayName = walletName ?: "Wallet"
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 45.dp),
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -35,45 +41,63 @@ fun DashboardHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Avatar placeholder with gradient accent
+            // Avatar
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(42.dp)
                     .clip(CircleShape)
-                    .background(SurfaceCard),
+                    .background(Primary.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = userName.firstOrNull()?.uppercase() ?: "A",
-                    fontSize = 20.sp,
+                    text = displayName.firstOrNull()?.uppercase() ?: "W",
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = OnBackground
+                    color = Primary
                 )
             }
-            
+
             Column {
                 Text(
-                    text = "Hello $userName",
-                    fontSize = 20.sp,
+                    text = displayName,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnBackground
                 )
             }
         }
 
-        IconButton(
-            onClick = onSettingsClick,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(SurfaceCard)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Settings,
-                contentDescription = "Settings",
-                tint = OnBackground,
-                modifier = Modifier.size(20.dp)
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconButton(
+                onClick = onNotificationsClick,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(GlassSurface)
+                    .border(width = 1.dp, color = GlassBorderLight, shape = CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Notifications,
+                    contentDescription = "Notifications",
+                    tint = TextSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            IconButton(
+                onClick = onSettingsClick,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(GlassSurface)
+                    .border(width = 1.dp, color = GlassBorderLight, shape = CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = "Settings",
+                    tint = TextSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }
@@ -88,7 +112,8 @@ fun ScreenHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -114,7 +139,7 @@ fun ScreenHeader(
                 color = OnBackground
             )
         }
-        
+
         Row(content = actions)
     }
 }

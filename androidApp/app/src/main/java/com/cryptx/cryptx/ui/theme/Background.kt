@@ -3,10 +3,12 @@ package com.cryptx.cryptx.ui.theme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,16 +36,24 @@ fun PatternBackground(
     Box(
         modifier = modifier.fillMaxSize()
     ) {
-        // 1. Solid Dark Background
+        // 1. Deep gradient background for richer glass contrast
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Zinc900)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            BackgroundDeep,
+                            MaterialTheme.colorScheme.background,
+                            BackgroundDeep
+                        )
+                    )
+                )
         )
 
-        // 2. Glow Effects (Canvas with Radial Gradients)
-        // Using radial gradients is more performant and reliable than blur modifiers
-        if (showGlowEffects) {
+        // 2. Glow Effects only in dark mode
+        val isDark = MaterialTheme.colorScheme.background == Zinc900
+        if (showGlowEffects && isDark) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 // Top-Right Glow
                 val trColor = Primary
@@ -81,6 +91,24 @@ fun PatternBackground(
                     ),
                     radius = blRadius,
                     center = blCenter
+                )
+
+                // Center-left subtle cyan accent
+                val clColor = Accent
+                val clCenter = Offset(x = size.width * 0.15f, y = size.height * 0.5f)
+                val clRadius = size.maxDimension * 0.35f
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            clColor.copy(alpha = 0.06f),
+                            Color.Transparent
+                        ),
+                        center = clCenter,
+                        radius = clRadius
+                    ),
+                    radius = clRadius,
+                    center = clCenter
                 )
             }
         }

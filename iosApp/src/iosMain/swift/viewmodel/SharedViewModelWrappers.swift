@@ -3,21 +3,21 @@ import CryptXShared
 
 // MARK: - WalletViewModelWrapper
 
-/// Wraps the KMP shared WalletViewModel and publishes WalletState changes to SwiftUI.
+/// Wraps the KMP shared WalletViewModel and publishes PortfolioState changes to SwiftUI.
 class WalletViewModelWrapper: ObservableObject {
     let viewModel: WalletViewModel
-    @Published var state: WalletState
-    private var flowWrapper: FlowWrapper<WalletState>?
+    @Published var state: PortfolioState
+    private var flowWrapper: FlowWrapper<PortfolioState>?
 
     init(viewModel: WalletViewModel) {
         self.viewModel = viewModel
-        self.state = viewModel.state.value as! WalletState
+        self.state = viewModel.state.value as! PortfolioState
 
-        let wrapper = FlowWrapper<WalletState>(flow: viewModel.state)
+        let wrapper = FlowWrapper<PortfolioState>(flow: viewModel.state)
         self.flowWrapper = wrapper
         wrapper.subscribe { [weak self] newState in
             DispatchQueue.main.async {
-                self?.state = newState as! WalletState
+                self?.state = newState as! PortfolioState
             }
         }
     }
@@ -28,88 +28,32 @@ class WalletViewModelWrapper: ObservableObject {
     deinit { flowWrapper?.unsubscribe() }
 }
 
-// MARK: - SendTransactionViewModelWrapper
-
-/// Wraps the KMP shared SendTransactionViewModel.
-class SendTransactionViewModelWrapper: ObservableObject {
-    let viewModel: SendTransactionViewModel
-    @Published var state: SendTransactionState
-    private var flowWrapper: FlowWrapper<SendTransactionState>?
-
-    init(viewModel: SendTransactionViewModel) {
-        self.viewModel = viewModel
-        self.state = viewModel.state.value as! SendTransactionState
-
-        let wrapper = FlowWrapper<SendTransactionState>(flow: viewModel.state)
-        self.flowWrapper = wrapper
-        wrapper.subscribe { [weak self] newState in
-            DispatchQueue.main.async {
-                self?.state = newState as! SendTransactionState
-            }
-        }
-    }
-
-    func validateAddress(_ address: String) -> Bool {
-        return viewModel.validateAddress(address: address)
-    }
-
-    func send(to: String, amount: String, symbol: String) {
-        viewModel.send(to: to, amount: amount, symbol: symbol)
-    }
-
-    func reset() { viewModel.reset() }
-
-    deinit { flowWrapper?.unsubscribe() }
-}
-
 // MARK: - ProfileViewModelWrapper
 
 /// Wraps the KMP shared ProfileViewModel.
 class ProfileViewModelWrapper: ObservableObject {
     let viewModel: ProfileViewModel
-    @Published var state: ProfileState
-    private var flowWrapper: FlowWrapper<ProfileState>?
+    @Published var state: RealProfileState
+    private var flowWrapper: FlowWrapper<RealProfileState>?
 
     init(viewModel: ProfileViewModel) {
         self.viewModel = viewModel
-        self.state = viewModel.state.value as! ProfileState
+        self.state = viewModel.state.value as! RealProfileState
 
-        let wrapper = FlowWrapper<ProfileState>(flow: viewModel.state)
+        let wrapper = FlowWrapper<RealProfileState>(flow: viewModel.state)
         self.flowWrapper = wrapper
         wrapper.subscribe { [weak self] newState in
             DispatchQueue.main.async {
-                self?.state = newState as! ProfileState
+                self?.state = newState as! RealProfileState
             }
         }
     }
 
     func loadProfile() { viewModel.loadProfile() }
 
-    deinit { flowWrapper?.unsubscribe() }
-}
-
-// MARK: - HoldingViewModelWrapper
-
-/// Wraps the KMP shared HoldingViewModel.
-class HoldingViewModelWrapper: ObservableObject {
-    let viewModel: HoldingViewModel
-    @Published var state: HoldingState
-    private var flowWrapper: FlowWrapper<HoldingState>?
-
-    init(viewModel: HoldingViewModel) {
-        self.viewModel = viewModel
-        self.state = viewModel.state.value as! HoldingState
-
-        let wrapper = FlowWrapper<HoldingState>(flow: viewModel.state)
-        self.flowWrapper = wrapper
-        wrapper.subscribe { [weak self] newState in
-            DispatchQueue.main.async {
-                self?.state = newState as! HoldingState
-            }
-        }
+    func signOut(onComplete: @escaping () -> Void) {
+        viewModel.signOut(onComplete: onComplete)
     }
-
-    func loadHolding(symbol: String) { viewModel.loadHolding(symbol: symbol) }
 
     deinit { flowWrapper?.unsubscribe() }
 }

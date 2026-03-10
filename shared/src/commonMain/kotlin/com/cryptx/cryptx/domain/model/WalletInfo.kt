@@ -13,6 +13,15 @@ data class WalletInfo(
 )
 
 /**
+ * Result from wallet creation — includes the mnemonic so the UI can display
+ * it for backup without a second decrypt round-trip.
+ */
+data class WalletCreationResult(
+    val walletInfo: WalletInfo,
+    val mnemonic: List<String>
+)
+
+/**
  * Represents a single account (address + key) on a specific chain.
  */
 data class AccountInfo(

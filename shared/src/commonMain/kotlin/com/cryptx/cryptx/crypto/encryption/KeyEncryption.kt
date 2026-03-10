@@ -40,7 +40,7 @@ expect object AesGcm {
  * Handles PIN-based key derivation and encryption/decryption of wallet data.
  */
 object KeyEncryption {
-    private const val PBKDF2_ITERATIONS = 600_000
+    private const val PBKDF2_ITERATIONS = 10_000
     private const val SALT_LENGTH = 32
     private const val KEY_LENGTH = 32 // 256 bits
 

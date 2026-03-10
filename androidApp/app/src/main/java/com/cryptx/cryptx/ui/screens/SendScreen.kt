@@ -122,6 +122,67 @@ private fun SendInputStep(
         }
     }
 
+    // Token selector (shows ERC-20 tokens for selected chain)
+    if (state.availableTokens.size > 1) {
+        Text(
+            text = "Select Token",
+            fontSize = 14.sp,
+            color = TextSecondary
+        )
+
+        var tokenExpanded by remember { mutableStateOf(false) }
+        val selectedLabel = state.selectedToken?.let { "${it.symbol} (${it.balanceFormatted})" }
+            ?: "${state.selectedChain.symbol} (Native)"
+
+        ExposedDropdownMenuBox(
+            expanded = tokenExpanded,
+            onExpandedChange = { tokenExpanded = it }
+        ) {
+            OutlinedTextField(
+                value = selectedLabel,
+                onValueChange = {},
+                readOnly = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = tokenExpanded) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor()
+                    .testTag("token_selector"),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Primary,
+                    unfocusedBorderColor = OnBackground.copy(alpha = 0.3f),
+                    focusedTextColor = OnBackground,
+                    unfocusedTextColor = OnBackground
+                ),
+                shape = MaterialTheme.shapes.medium
+            )
+            ExposedDropdownMenu(
+                expanded = tokenExpanded,
+                onDismissRequest = { tokenExpanded = false }
+            ) {
+                // Native token option
+                DropdownMenuItem(
+                    text = { Text("${state.selectedChain.symbol} (Native)") },
+                    onClick = {
+                        viewModel.selectToken(null)
+                        tokenExpanded = false
+                    }
+                )
+                // ERC-20 tokens
+                state.availableTokens
+                    .filter { !it.isNativeToken }
+                    .forEach { token ->
+                        DropdownMenuItem(
+                            text = { Text("${token.symbol} (${token.balanceFormatted})") },
+                            onClick = {
+                                viewModel.selectToken(token)
+                                tokenExpanded = false
+                            }
+                        )
+                    }
+            }
+        }
+    }
+
     // To Address
     OutlinedTextField(
         value = state.toAddress,
@@ -152,10 +213,11 @@ private fun SendInputStep(
     }
 
     // Amount
+    val amountSymbol = state.selectedToken?.symbol ?: state.selectedChain.symbol
     OutlinedTextField(
         value = state.amount,
         onValueChange = { viewModel.updateAmount(it) },
-        label = { Text("Amount (${state.selectedChain.symbol})", color = TextSecondary) },
+        label = { Text("Amount ($amountSymbol)", color = TextSecondary) },
         placeholder = { Text("0.00", color = TextMuted) },
         modifier = Modifier
             .fillMaxWidth()
@@ -247,12 +309,20 @@ private fun SendConfirmStep(
                 modifier = Modifier.padding(vertical = 12.dp),
                 color = Zinc700
             )
+            if (state.selectedToken != null && state.selectedToken.contractAddress != null) {
+                SummaryRow("Token", "${state.selectedToken.symbol} (ERC-20)")
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = Zinc700
+                )
+            }
             SummaryRow("To", state.toAddress.take(20) + "..." + state.toAddress.takeLast(8))
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 12.dp),
                 color = Zinc700
             )
-            SummaryRow("Amount", "${state.amount} ${state.selectedChain.symbol}")
+            val confirmSymbol = state.selectedToken?.symbol ?: state.selectedChain.symbol
+            SummaryRow("Amount", "${state.amount} $confirmSymbol")
             if (state.feeEstimate != null) {
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 12.dp),

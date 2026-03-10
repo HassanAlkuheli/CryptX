@@ -14,11 +14,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.cryptx.cryptx.di.viewmodel.SettingsViewModel
 import com.cryptx.cryptx.navigation.AppNavGraph
 import com.cryptx.cryptx.navigation.Routes
 import com.cryptx.cryptx.ui.components.BottomNavBar
@@ -47,7 +50,9 @@ class MainActivity : ComponentActivity() {
         checkDeviceIntegrity()
 
         setContent {
-            CryptoWalletTheme {
+            val settingsViewModel: SettingsViewModel = hiltViewModel()
+            val settingsState by settingsViewModel.state.collectAsState()
+            CryptoWalletTheme(darkTheme = settingsState.darkMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -93,7 +98,7 @@ fun AppScaffold(navController: NavHostController) {
     val currentRoute = navBackStackEntry?.destination?.route
 
     val bottomBarRoutes = setOf(
-        Routes.HOME, Routes.CHARTS, Routes.SEND,
+        Routes.HOME, Routes.CHARTS, Routes.TX_HISTORY,
         Routes.SETTINGS, Routes.PROFILE
     )
     val showBottomNav = currentRoute in bottomBarRoutes
@@ -115,7 +120,7 @@ fun AppScaffold(navController: NavHostController) {
                     selectedItem = when (currentRoute) {
                         Routes.HOME -> NavItem.HOME
                         Routes.CHARTS -> NavItem.CHARTS
-                        Routes.SEND -> NavItem.TRANSACTION
+                        Routes.TX_HISTORY -> NavItem.TRANSACTION
                         Routes.SETTINGS -> NavItem.SETTINGS
                         Routes.PROFILE -> NavItem.PROFILE
                         else -> NavItem.HOME
@@ -124,7 +129,7 @@ fun AppScaffold(navController: NavHostController) {
                         val route = when (navItem) {
                             NavItem.HOME -> Routes.HOME
                             NavItem.CHARTS -> Routes.CHARTS
-                            NavItem.TRANSACTION -> Routes.SEND
+                            NavItem.TRANSACTION -> Routes.TX_HISTORY
                             NavItem.SETTINGS -> Routes.SETTINGS
                             NavItem.PROFILE -> Routes.PROFILE
                         }

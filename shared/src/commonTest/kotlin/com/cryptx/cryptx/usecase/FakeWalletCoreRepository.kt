@@ -3,6 +3,7 @@ package com.cryptx.cryptx.usecase
 import com.cryptx.cryptx.core.config.Chain
 import com.cryptx.cryptx.core.util.DomainResult
 import com.cryptx.cryptx.domain.model.AccountInfo
+import com.cryptx.cryptx.domain.model.WalletCreationResult
 import com.cryptx.cryptx.domain.model.WalletInfo
 import com.cryptx.cryptx.domain.model.UnlockedAccount
 import com.cryptx.cryptx.domain.model.UnlockedWallet
@@ -44,8 +45,8 @@ class FakeWalletCoreRepository(
     var shouldReturnNoWallet = false
     var unlockShouldFail = false
 
-    override suspend fun createWallet(name: String, pin: String, wordCount: Int): DomainResult<WalletInfo> {
-        return DomainResult.Success(walletInfo)
+    override suspend fun createWallet(name: String, pin: String, wordCount: Int): DomainResult<WalletCreationResult> {
+        return DomainResult.Success(WalletCreationResult(walletInfo, listOf("test", "mnemonic", "words", "here", "one", "two", "three", "four", "five", "six", "seven", "eight")))
     }
 
     override suspend fun importFromMnemonic(mnemonic: String, name: String, pin: String): DomainResult<WalletInfo> {
@@ -81,6 +82,10 @@ class FakeWalletCoreRepository(
     override suspend fun getAllWallets(): List<WalletInfo> = listOf(walletInfo)
 
     override suspend fun getAccounts(walletId: String): List<AccountInfo> = accounts
+
+    override suspend fun upgradeWalletChains(walletId: String, pin: String): DomainResult<WalletInfo> {
+        return DomainResult.Success(walletInfo)
+    }
 
     override suspend fun verifyPin(walletId: String, pin: String): Boolean = pin == "1234"
 }
